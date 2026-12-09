@@ -170,6 +170,7 @@ class CreateTaskContent extends React.PureComponent<Props & RouteComponentProps,
     private advancedConfigurationComponent: RefObject<AdvancedConfigurationForm>;
     private qualityConfigurationComponent: RefObject<QualityConfigurationForm>;
     private fileManagerComponent: any;
+    private unblockNavigation: (() => void) | null = null;
 
     public constructor(props: Props & RouteComponentProps) {
         super(props);
@@ -187,7 +188,38 @@ class CreateTaskContent extends React.PureComponent<Props & RouteComponentProps,
         }
 
         this.focusToForm();
+
+        // Keep the user on the page until the task creation is finished
+        const { history } = this.props;
+        this.unblockNavigation = history.block(() => {
+            const { loading } = this.state;
+            if (!loading) {
+                return undefined;
+            }
+
+            notification.warning({
+                message: 'The task is being created',
+                description: 'You can leave the page after the task creation is finished',
+                className: 'cvat-notification-create-task-in-progress',
+            });
+            return false;
+        });
+        window.addEventListener('beforeunload', this.handleBeforeUnload);
     }
+
+    public componentWillUnmount(): void {
+        this.unblockNavigation?.();
+        window.removeEventListener('beforeunload', this.handleBeforeUnload);
+    }
+
+    private handleBeforeUnload = (event: BeforeUnloadEvent): void => {
+        const { loading } = this.state;
+        if (loading) {
+            event.preventDefault();
+            // eslint-disable-next-line no-param-reassign
+            event.returnValue = 'The task is being created. Leave the page?';
+        }
+    };
 
     private handleChangeStorageLocation(field: 'sourceStorage' | 'targetStorage', value: StorageLocation): void {
         this.setState((state) => ({
@@ -554,7 +586,8 @@ class CreateTaskContent extends React.PureComponent<Props & RouteComponentProps,
             .then(this.createOneTask)
             .then((createdTask) => {
                 const { id } = createdTask;
-                history.push(`/tasks/${id}`);
+                // Navigation is blocked while loading
+                this.setState({ loading: false }, () => history.push(`/tasks/${id}`));
             })
             .catch(() => {})
             .finally(this.stopLoading);
