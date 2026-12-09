@@ -41,7 +41,7 @@ function TaskListComponent(props: Readonly<Props>): JSX.Element {
 
                             const taskProps = canSelect ?
                                 selectProps(tid, selectableIndex) :
-                                { selected: false, onClick: () => false };
+                                { selected: false, onClick: () => false, onToggle: () => {} };
 
                             return (
                                 <TaskItem

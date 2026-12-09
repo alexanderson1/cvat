@@ -77,6 +77,13 @@
         height: $grid-unit-size * 10;
     }
 
+    .cvat-task-item-checkbox {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: $grid-unit-size * 10;
+    }
+
     .cvat-task-item-preview-wrapper {
         display: flex;
         justify-content: center;

@@ -190,7 +190,7 @@ export default function ProjectPageComponent(): JSX.Element {
 
             const taskProps = canSelect ?
                 selectProps(task.id, selectableIndex) :
-                { selected: false, onClick: () => false };
+                { selected: false, onClick: () => false, onToggle: () => {} };
 
             return (
                 <TaskItem

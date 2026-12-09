@@ -609,7 +609,7 @@ export interface ModelsState {
         [index: number]: ActiveInference;
     };
     modelRunnerIsVisible: boolean;
-    modelRunnerTask: any;
+    modelRunnerTasks: Task[];
     query: ModelsQuery;
     previews: {
         [index: string]: Preview;

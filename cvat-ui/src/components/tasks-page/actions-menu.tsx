@@ -112,10 +112,6 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
         dispatch(importActions.openImportDatasetModal(taskInstance));
     }, [taskInstance]);
 
-    const onRunAutoAnnotation = useCallback(() => {
-        dispatch(modelsActions.showRunModelDialog(taskInstance));
-    }, [taskInstance]);
-
     const onMoveTaskToProject = useCallback(() => {
         if (taskInstance.projectId === null) {
             dispatch(switchMoveTaskModalVisible(true, taskInstance.id));
@@ -128,6 +124,10 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
             currentTasks.filter((task) => taskIdsToUpdate.includes(task.id)) : [taskInstance];
         return tasksToUpdate;
     }, [selectedIds, currentTasks, taskInstance]);
+
+    const onRunAutoAnnotation = useCallback(() => {
+        dispatch(modelsActions.showRunModelDialog(collectObjectsForBulkUpdate()));
+    }, [collectObjectsForBulkUpdate]);
 
     const onUpdateTaskAssignee = useCallback(async (assignee: User | null) => {
         stopEditField();

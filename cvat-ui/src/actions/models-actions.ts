@@ -8,7 +8,7 @@ import {
     ActiveInference, ModelsQuery,
 } from 'reducers';
 import {
-    getCore, MLModel, RQStatus,
+    getCore, MLModel, RQStatus, Task,
 } from 'cvat-core-wrapper';
 import resolveModelPreviewFallback from 'utils/model-preview';
 
@@ -83,9 +83,9 @@ export const modelsActions = {
         })
     ),
     closeRunModelDialog: () => createAction(ModelsActionTypes.CLOSE_RUN_MODEL_DIALOG),
-    showRunModelDialog: (taskInstance: any) => (
+    showRunModelDialog: (tasks: Task[]) => (
         createAction(ModelsActionTypes.SHOW_RUN_MODEL_DIALOG, {
-            taskInstance,
+            tasks,
         })
     ),
     getModelPreview: (modelID: string | number) => (

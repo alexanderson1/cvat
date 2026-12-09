@@ -29,7 +29,9 @@ interface MenuItemsData {
     isQualityControlDisabled: boolean;
 }
 
-const bulkAllowedKeys = ['edit_assignee', 'backup_task', 'export_task_dataset', 'delete_task', 'edit_organization'];
+const bulkAllowedKeys = [
+    'edit_assignee', 'backup_task', 'export_task_dataset', 'delete_task', 'edit_organization', 'run_auto_annotation',
+];
 
 export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuProps: unknown): MenuProps['items'] {
     const {
