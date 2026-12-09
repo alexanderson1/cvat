@@ -18,7 +18,9 @@ import { getCore, Storage, StorageLocation } from 'cvat-core-wrapper';
 import LabelsEditor from 'components/labels-editor/labels-editor';
 import FileManagerComponent, { Files } from 'components/file-manager/file-manager';
 import { RemoteFile } from 'components/file-manager/remote-browser';
-import { getFileContentType, getContentTypeRemoteFile, getFileNameFromPath } from 'utils/files';
+import {
+    getFileContentType, getContentTypeRemoteFile, getFileNameFromPath, isZipFileName,
+} from 'utils/files';
 
 import { FrameSelectionMethod } from 'components/create-job-page/job-form';
 import { formFieldsError } from 'utils/validation';
@@ -106,14 +108,39 @@ const defaultState: State = {
 
 const UploadFileErrorMessages = {
     one: 'Wrong list of files. You can upload an archive with images, a video, a pdf file or multiple images. ',
-    multi: 'Wrong list of files. You can upload one or more videos. ',
+    multi: 'Wrong list of files. You can upload one or more videos or one or more zip archives, but not both. ',
     jsonOnly: 'JSON files cannot be the only files in the selection. ',
 };
 
 const UploadFileHints = {
     one: 'You can upload an archive with images, a video, or multiple images',
-    multi: 'You can upload one or more videos',
+    multi: 'You can upload one or more videos or one or more zip archives',
 };
+
+enum MultiTaskFileType {
+    VIDEO = 'video',
+    ZIP = 'zip',
+}
+
+function getMultiTaskFileType(contentType: string, fileName: string): MultiTaskFileType | null {
+    if (contentType === SupportedShareTypes.VIDEO) {
+        return MultiTaskFileType.VIDEO;
+    }
+
+    if (isZipFileName(fileName)) {
+        return MultiTaskFileType.ZIP;
+    }
+
+    return null;
+}
+
+function getRemoteMultiTaskFileType(file: RemoteFile): MultiTaskFileType | null {
+    return file.type === 'REG' ? getMultiTaskFileType(file.mimeType, file.name) : null;
+}
+
+function haveSameMultiTaskFileType(fileTypes: (MultiTaskFileType | null)[]): boolean {
+    return fileTypes.every((fileType) => fileType !== null && fileType === fileTypes[0]);
+}
 
 function receiveExtensions(files: RemoteFile[]): string[] {
     const fileTypes = files.filter((file: RemoteFile) => file.name.includes('.'))
@@ -121,10 +148,8 @@ function receiveExtensions(files: RemoteFile[]): string[] {
     return fileTypes;
 }
 
-function checkFiles(files: RemoteFile[], type: SupportedShareTypes, baseError: string): string {
-    const erroredFiles = files.filter(
-        (it) => it.mimeType !== type,
-    );
+function checkFiles(files: RemoteFile[], isSupported: (file: RemoteFile) => boolean, baseError: string): string {
+    const erroredFiles = files.filter((it) => !isSupported(it));
     if (erroredFiles.length !== 0) {
         const unsupportedTypes = receiveExtensions(erroredFiles);
         const extensionList = Array.from(new Set(unsupportedTypes));
@@ -144,13 +169,18 @@ function validateRemoteFiles(remoteFiles: RemoteFile[], many: boolean): string {
     } else if (!many && nonManifestsOrJSONFiles.length > 1) {
         uploadFileErrorMessage = checkFiles(
             nonManifestsOrJSONFiles,
-            SupportedShareTypes.IMAGE,
+            (file) => file.mimeType === SupportedShareTypes.IMAGE,
             UploadFileErrorMessages.one,
         );
     } else if (many) {
+        // the type of the first supported file is expected,
+        // so that the error lists the unsupported files and the files of the other type
+        const expectedFileType = nonManifestsOrJSONFiles
+            .map(getRemoteMultiTaskFileType)
+            .find((fileType) => fileType !== null);
         uploadFileErrorMessage = checkFiles(
             nonManifestsOrJSONFiles,
-            SupportedShareTypes.VIDEO,
+            (file) => getRemoteMultiTaskFileType(file) === expectedFileType,
             UploadFileErrorMessages.multi,
         );
     }
@@ -159,7 +189,7 @@ function validateRemoteFiles(remoteFiles: RemoteFile[], many: boolean): string {
 
 function filterFiles(remoteFiles: RemoteFile[], many: boolean): RemoteFile[] {
     if (many) {
-        return remoteFiles.filter((file: RemoteFile) => file.mimeType === 'video');
+        return remoteFiles.filter((file: RemoteFile) => getRemoteMultiTaskFileType(file) !== null);
     }
 
     return remoteFiles;
@@ -328,9 +358,9 @@ class CreateTaskContent extends React.PureComponent<Props & RouteComponentProps,
                 getFileContentType(it) === SupportedShareTypes.IMAGE
             )) ? '' : UploadFileErrorMessages.one;
         } else if (many) {
-            uploadFileErrorMessage = excludedManifests.every(
-                (it) => getFileContentType(it) === SupportedShareTypes.VIDEO,
-            ) ? '' : UploadFileErrorMessages.multi;
+            uploadFileErrorMessage = haveSameMultiTaskFileType(excludedManifests.map(
+                (it) => getMultiTaskFileType(getFileContentType(it), it.name),
+            )) ? '' : UploadFileErrorMessages.multi;
         }
 
         this.setState((state) => ({
@@ -370,15 +400,9 @@ class CreateTaskContent extends React.PureComponent<Props & RouteComponentProps,
                     index++;
                 }
             } else if (many) {
-                let index = 0;
-                while (index < length) {
-                    const isVideoFile = getContentTypeRemoteFile(urls[index]) === 'video';
-                    if (!isVideoFile) {
-                        uploadFileErrorMessage = UploadFileErrorMessages.multi;
-                        break;
-                    }
-                    index++;
-                }
+                uploadFileErrorMessage = haveSameMultiTaskFileType(urls.map(
+                    (url) => getMultiTaskFileType(getContentTypeRemoteFile(url), getFileNameFromPath(url)),
+                )) ? '' : UploadFileErrorMessages.multi;
             }
         } catch (err) {
             uploadFileErrorMessage = `We can't process it. ${err}`;
