@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import Text from 'antd/lib/typography/Text';
 import { Row, Col } from 'antd/lib/grid';
 import Button from 'antd/lib/button';
+import Checkbox from 'antd/lib/checkbox';
 import { MoreOutlined } from '@ant-design/icons';
 import Progress from 'antd/lib/progress';
 import { Task, RQStatus, Request } from 'cvat-core-wrapper';
@@ -28,6 +29,7 @@ export interface TaskItemProps {
     updateTaskInState(task: Task): void;
     selected: boolean;
     onClick: () => void;
+    onToggle: () => void;
 }
 
 interface ImportingState {
@@ -46,6 +48,7 @@ function TaskItemComponent(props: TaskItemProps): JSX.Element {
         updateTaskInState,
         selected,
         onClick,
+        onToggle,
     } = props;
 
     const isMounted = useIsMounted();
@@ -188,6 +191,15 @@ function TaskItemComponent(props: TaskItemProps): JSX.Element {
             onClick={onClick}
             onContextMenuCapture={handleContextMenuCapture}
         >
+            <Col span={1} className='cvat-task-item-checkbox'>
+                <Checkbox
+                    checked={selected}
+                    disabled={deleted}
+                    // A plain click on the row clears the selection
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={onToggle}
+                />
+            </Col>
             <Col span={4}>
                 <Preview
                     task={taskInstance}
@@ -197,7 +209,7 @@ function TaskItemComponent(props: TaskItemProps): JSX.Element {
                     previewClassName='cvat-task-item-preview'
                 />
             </Col>
-            <Col span={10} className='cvat-task-item-description'>
+            <Col span={9} className='cvat-task-item-description'>
                 <Text ellipsis={{ tooltip: taskInstance.name }}>
                     <Text strong type='secondary' className='cvat-item-task-id'>{`#${id}: `}</Text>
                     <Text strong className='cvat-item-task-name'>{taskInstance.name}</Text>

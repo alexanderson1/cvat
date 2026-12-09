@@ -20,7 +20,7 @@ const defaultState: ModelsState = {
     trackers: [],
     reid: [],
     modelRunnerIsVisible: false,
-    modelRunnerTask: null,
+    modelRunnerTasks: [],
     requestedInferenceIDs: {},
     inferences: {},
     totalCount: 0,
@@ -82,14 +82,14 @@ export default function (
             return {
                 ...state,
                 modelRunnerIsVisible: true,
-                modelRunnerTask: action.payload.taskInstance,
+                modelRunnerTasks: action.payload.tasks,
             };
         }
         case ModelsActionTypes.CLOSE_RUN_MODEL_DIALOG: {
             return {
                 ...state,
                 modelRunnerIsVisible: false,
-                modelRunnerTask: null,
+                modelRunnerTasks: [],
             };
         }
         case ModelsActionTypes.GET_INFERENCES_SUCCESS: {

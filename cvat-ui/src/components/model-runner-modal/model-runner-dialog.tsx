@@ -8,9 +8,11 @@ import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import Modal from 'antd/lib/modal';
 import notification from 'antd/lib/notification';
+import Text from 'antd/lib/typography/Text';
 
 import { ThunkDispatch } from 'utils/redux';
 import { modelsActions, startInferenceAsync } from 'actions/models-actions';
+import { makeBulkOperationAsync } from 'actions/bulk-actions';
 import CVATLoadingSpinner from 'components/common/loading-spinner';
 import { CombinedState } from 'reducers';
 import MLModel from 'cvat-core/src/ml-model';
@@ -21,13 +23,13 @@ const core = getCore();
 
 interface StateToProps {
     visible: boolean;
-    task: any;
+    tasks: Task[];
     detectors: MLModel[];
     reid: MLModel[];
 }
 
 interface DispatchToProps {
-    runInference(task: any, model: MLModel, body: object): void;
+    runInference(tasks: Task[], model: MLModel, body: object): void;
     closeDialog(): void;
 }
 
@@ -37,7 +39,7 @@ function mapStateToProps(state: CombinedState): StateToProps {
 
     return {
         visible: models.modelRunnerIsVisible,
-        task: models.modelRunnerTask,
+        tasks: models.modelRunnerTasks,
         reid,
         detectors,
     };
@@ -45,8 +47,14 @@ function mapStateToProps(state: CombinedState): StateToProps {
 
 function mapDispatchToProps(dispatch: ThunkDispatch): DispatchToProps {
     return {
-        runInference(taskID: number, model: MLModel, body: object) {
-            dispatch(startInferenceAsync(taskID, model, body));
+        runInference(tasks: Task[], model: MLModel, body: object) {
+            dispatch(makeBulkOperationAsync(
+                tasks,
+                async (task) => {
+                    await dispatch(startInferenceAsync(task.id, model, body));
+                },
+                (task, idx, total) => `Starting automatic annotation for task #${task.id} (${idx + 1}/${total})`,
+            ));
         },
         closeDialog() {
             dispatch(modelsActions.closeRunModelDialog());
@@ -56,15 +64,18 @@ function mapDispatchToProps(dispatch: ThunkDispatch): DispatchToProps {
 
 function ModelRunnerDialog(props: StateToProps & DispatchToProps): JSX.Element {
     const {
-        reid, detectors, task, visible, runInference, closeDialog,
+        reid, detectors, tasks, visible, runInference, closeDialog,
     } = props;
 
     const models = [...reid, ...detectors];
+    // The label mapping is set up with the labels of the first task.
+    // The server matches the mapped labels by name in each task.
     const [taskInstance, setTaskInstance] = useState<Task | null>(null);
 
     useEffect(() => {
-        if (task) {
-            core.tasks.get({ id: task.id }).then(([_task]: Task[]) => {
+        setTaskInstance(null);
+        if (tasks.length) {
+            core.tasks.get({ id: tasks[0].id }).then(([_task]: Task[]) => {
                 if (_task) {
                     setTaskInstance(_task);
                 }
@@ -72,7 +83,7 @@ function ModelRunnerDialog(props: StateToProps & DispatchToProps): JSX.Element {
                 notification.error({ message: 'Could not get task details', description: error.toString() });
             });
         }
-    }, [visible, task]);
+    }, [visible, tasks]);
 
     return (
         <Modal
@@ -81,8 +92,14 @@ function ModelRunnerDialog(props: StateToProps & DispatchToProps): JSX.Element {
             footer={[]}
             onCancel={(): void => closeDialog()}
             maskClosable
-            title='Automatic annotation'
+            title={tasks.length > 1 ? `Automatic annotation of ${tasks.length} tasks` : 'Automatic annotation'}
         >
+            { taskInstance && tasks.length > 1 && (
+                <Text type='secondary' className='cvat-model-runner-bulk-note'>
+                    {`The labels are mapped using task #${taskInstance.id}. ` +
+                    'The other tasks must have labels with the same names.'}
+                </Text>
+            )}
             { taskInstance ? (
                 <DetectorRunner
                     withCleanup
@@ -91,7 +108,7 @@ function ModelRunnerDialog(props: StateToProps & DispatchToProps): JSX.Element {
                     dimension={taskInstance.dimension}
                     runInference={(...args) => {
                         closeDialog();
-                        runInference(taskInstance.id, ...args);
+                        runInference(tasks, ...args);
                     }}
                 />
             ) : <CVATLoadingSpinner /> }

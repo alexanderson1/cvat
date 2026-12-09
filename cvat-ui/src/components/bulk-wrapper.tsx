@@ -17,6 +17,8 @@ import { isMacOS } from 'utils/platform-checker';
 export interface BulkSelectProps {
     selected: boolean;
     onClick: (event?: React.MouseEvent) => boolean;
+    // Adds the resource to the selection or removes it, keeping the other selected resources
+    onToggle: () => void;
 }
 
 interface BulkWrapperProps {
@@ -157,8 +159,20 @@ function BulkWrapper(props: Readonly<BulkWrapperProps>): JSX.Element {
     ): BulkSelectProps => {
         const isSelected = selectedIds.includes(resourceId);
         const { currentResourceIds } = props;
+        const toggle = (): void => {
+            updateResources(
+                [resourceId],
+                isSelected ?
+                    (ids) => selectionActions.deselectResources(ids, resourceType) :
+                    (ids) => selectionActions.selectResources(ids, resourceType),
+            );
+
+            lastSelectedIndexRef.current = idx;
+        };
+
         return {
             selected: isSelected,
+            onToggle: toggle,
             onClick: (event?: React.MouseEvent) => {
                 if (event?.shiftKey) {
                     event.preventDefault();
@@ -176,14 +190,7 @@ function BulkWrapper(props: Readonly<BulkWrapperProps>): JSX.Element {
 
                 const isModifierPressed = isMac ? event?.metaKey : event?.ctrlKey;
                 if (isModifierPressed) {
-                    updateResources(
-                        [resourceId],
-                        isSelected ?
-                            (ids) => selectionActions.deselectResources(ids, resourceType) :
-                            (ids) => selectionActions.selectResources(ids, resourceType),
-                    );
-
-                    lastSelectedIndexRef.current = idx;
+                    toggle();
                     return true;
                 }
 
