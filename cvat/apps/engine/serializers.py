@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import itertools
 import mimetypes
 import os
 import re
@@ -1122,6 +1123,72 @@ class StorageSerializer(serializers.ModelSerializer):
         return super().validate(attrs)
 
 
+def count_skeleton_frames(jobs: Sequence[models.Job]) -> dict[int, int]:
+    """
+    Count the frames of each job where at least one skeleton is visible.
+
+    A skeleton is visible on a frame if at least one of its points (the element annotations,
+    which have a parent annotation) is not outside on this frame. A tracked point is visible
+    from each keyframe that is not outside until its next keyframe, or until the end of the job.
+
+    Returns: a mapping from job ids to frame counts
+    """
+
+    job_ids = [job.id for job in jobs]
+    job_stop_frames = {job.id: job.segment.stop_frame + 1 for job in jobs}
+    visible_spans: dict[int, list[tuple[int, int]]] = {job_id: [] for job_id in job_ids}
+
+    shape_point_frames = (
+        models.LabeledShape.objects.filter(job_id__in=job_ids, parent__isnull=False, outside=False)
+        .values_list("job_id", "frame")
+        .distinct()
+    )
+    for job_id, frame in shape_point_frames:
+        visible_spans[job_id].append((frame, frame + 1))
+
+    track_point_keyframes = (
+        models.TrackedShape.objects.filter(track__job_id__in=job_ids, track__parent__isnull=False)
+        .order_by("track_id", "frame")
+        .values_list("track__job_id", "track_id", "frame", "outside")
+    )
+    for (job_id, _), keyframes in itertools.groupby(
+        track_point_keyframes.iterator(chunk_size=1000), key=lambda row: row[:2]
+    ):
+        visible_since = None
+        for _, _, frame, outside in keyframes:
+            if visible_since is not None:
+                visible_spans[job_id].append((visible_since, frame))
+
+            visible_since = None if outside else frame
+
+        if visible_since is not None:
+            visible_spans[job_id].append((visible_since, job_stop_frames[job_id]))
+
+    frame_counts = {}
+    for job in jobs:
+        segment = job.segment
+        db_data = segment.task.data
+        frame_step = db_data.get_frame_step()
+        job_frames = {
+            (abs_frame - db_data.start_frame) // frame_step for abs_frame in segment.frame_set
+        }
+
+        # Merge the spans to keep the work proportional to the job size
+        # when many points are visible on the same frames
+        visible_frames = set()
+        covered_until = segment.start_frame
+        for start, stop in sorted(visible_spans[job.id]):
+            start = max(start, covered_until)
+            stop = min(stop, segment.stop_frame + 1)
+            if start < stop:
+                visible_frames.update(range(start, stop))
+                covered_until = stop
+
+        frame_counts[job.id] = len(visible_frames & job_frames)
+
+    return frame_counts
+
+
 class JobReadListSerializer(serializers.ListSerializer):
     def to_representation(self, data):
         if (request := self.context.get("request")) and isinstance(data, list) and data:
@@ -1208,6 +1275,10 @@ class JobReadListSerializer(serializers.ListSerializer):
                 "segment__task__project__annotation_guide",
             )
 
+            skeleton_frame_counts = count_skeleton_frames(page)
+            for job in page:
+                job.skeleton_frame_count = skeleton_frame_counts[job.id]
+
         return super().to_representation(data)
 
 
@@ -1252,6 +1323,9 @@ class JobReadSerializer(serializers.ModelSerializer):
     source_storage = StorageSerializer(required=False, allow_null=True)
     parent_job_id = serializers.ReadOnlyField(allow_null=True)
     replicas_count = serializers.IntegerField(read_only=True)
+    skeleton_frame_count = serializers.SerializerMethodField(
+        help_text="The number of job frames where at least one skeleton is visible"
+    )
 
     class Meta:
         model = models.Job
@@ -1288,6 +1362,7 @@ class JobReadSerializer(serializers.ModelSerializer):
             "assignee_updated_date",
             "parent_job_id",
             "replicas_count",
+            "skeleton_frame_count",
         )
         read_only_fields = fields
         list_serializer_class = JobReadListSerializer
@@ -1326,6 +1401,14 @@ class JobReadSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_project_name(self, instance: models.Job) -> str | None:
         return instance.segment.task.project.name if self._can_see_project(instance) else None
+
+    def get_skeleton_frame_count(self, instance: models.Job) -> int:
+        # JobReadListSerializer counts the frames for the whole page at once
+        skeleton_frame_count = getattr(instance, "skeleton_frame_count", None)
+        if skeleton_frame_count is None:
+            skeleton_frame_count = count_skeleton_frames([instance])[instance.id]
+
+        return skeleton_frame_count
 
     def to_representation(self, instance: models.Job):
         data = super().to_representation(instance)

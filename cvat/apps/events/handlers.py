@@ -315,7 +315,7 @@ def get_serializer(instance: Model) -> BaseSerializer | None:
 SERIALIZER_CLEAN_UP_FIELDS = [
     (ProjectReadSerializer, ["tasks", "labels"]),
     (TaskReadSerializer, ["jobs", "labels"]),
-    (JobReadSerializer, ["labels", "issues", "replicas_count"]),
+    (JobReadSerializer, ["labels", "issues", "replicas_count", "skeleton_frame_count"]),
     (IssueReadSerializer, ["comments"]),
 ]
 
