@@ -100,6 +100,7 @@ export interface Configuration {
     snapToPoint?: boolean;
     adaptiveZoom?: boolean;
     displayAllText?: boolean;
+    displaySkeletonElementsText?: boolean;
     textFontSize?: number;
     textPosition?: 'auto' | 'center';
     textContent?: string;
@@ -108,6 +109,7 @@ export interface Configuration {
     showConflicts?: boolean;
     forceDisableEditing?: boolean;
     intelligentPolygonCrop?: boolean;
+    skeletonDragging?: boolean;
     forceFrameUpdate?: boolean;
     CSSImageFilter?: string;
     colorBy?: ColorBy;
@@ -455,10 +457,12 @@ export class CanvasModelImpl extends MasterImpl implements CanvasModel {
                 snapRadius: 10,
                 adaptiveZoom: true,
                 displayAllText: false,
+                displaySkeletonElementsText: true,
                 showProjections: false,
                 showConflicts: false,
                 forceDisableEditing: false,
                 intelligentPolygonCrop: false,
+                skeletonDragging: true,
                 forceFrameUpdate: false,
                 CSSImageFilter: '',
                 colorBy: ColorBy.LABEL,
@@ -1078,6 +1082,12 @@ export class CanvasModelImpl extends MasterImpl implements CanvasModel {
         }
         if (typeof configuration.intelligentPolygonCrop === 'boolean') {
             this.data.configuration.intelligentPolygonCrop = configuration.intelligentPolygonCrop;
+        }
+        if (typeof configuration.displaySkeletonElementsText === 'boolean') {
+            this.data.configuration.displaySkeletonElementsText = configuration.displaySkeletonElementsText;
+        }
+        if (typeof configuration.skeletonDragging === 'boolean') {
+            this.data.configuration.skeletonDragging = configuration.skeletonDragging;
         }
         if (typeof configuration.forceFrameUpdate === 'boolean') {
             this.data.configuration.forceFrameUpdate = configuration.forceFrameUpdate;

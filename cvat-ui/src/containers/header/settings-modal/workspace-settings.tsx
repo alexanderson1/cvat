@@ -12,6 +12,8 @@ import {
     switchShowingInterpolatedTracks,
     switchShowingObjectsTextAlways,
     switchIntelligentPolygonCrop,
+    switchSkeletonDragging,
+    switchShowingSkeletonElementsText,
     changeDefaultApproxPolyAccuracy,
     switchTextFontSize,
     switchControlPointsSize,
@@ -35,6 +37,8 @@ interface StateToProps {
     defaultApproxPolyAccuracy: number;
     adaptiveZoom: boolean;
     intelligentPolygonCrop: boolean;
+    skeletonDragging: boolean;
+    showSkeletonElementsText: boolean;
     textFontSize: number;
     controlPointsSize: number;
     textPosition: 'auto' | 'center';
@@ -51,6 +55,8 @@ interface DispatchToProps {
     onSwitchShowingObjectsTextAlways(enabled: boolean): void;
     onSwitchAdaptiveZoom(enabled: boolean): void;
     onSwitchIntelligentPolygonCrop(enabled: boolean): void;
+    onSwitchSkeletonDragging(enabled: boolean): void;
+    onSwitchShowingSkeletonElementsText(enabled: boolean): void;
     onChangeDefaultApproxPolyAccuracy(approxPolyAccuracy: number): void;
     onChangeTextFontSize(fontSize: number): void;
     onChangeControlPointsSize(pointsSize: number): void;
@@ -70,6 +76,8 @@ function mapStateToProps(state: CombinedState): StateToProps {
         showObjectsTextAlways,
         adaptiveZoom,
         intelligentPolygonCrop,
+        skeletonDragging,
+        showSkeletonElementsText,
         defaultApproxPolyAccuracy,
         textFontSize,
         controlPointsSize,
@@ -87,6 +95,8 @@ function mapStateToProps(state: CombinedState): StateToProps {
         showObjectsTextAlways,
         adaptiveZoom,
         intelligentPolygonCrop,
+        skeletonDragging,
+        showSkeletonElementsText,
         defaultApproxPolyAccuracy,
         textFontSize,
         controlPointsSize,
@@ -105,6 +115,8 @@ const mapDispatchToProps: DispatchToProps = {
     onSwitchShowingObjectsTextAlways: switchShowingObjectsTextAlways,
     onSwitchAdaptiveZoom: switchAdaptiveZoom,
     onSwitchIntelligentPolygonCrop: switchIntelligentPolygonCrop,
+    onSwitchSkeletonDragging: switchSkeletonDragging,
+    onSwitchShowingSkeletonElementsText: switchShowingSkeletonElementsText,
     onChangeDefaultApproxPolyAccuracy: changeDefaultApproxPolyAccuracy,
     onChangeTextFontSize: switchTextFontSize,
     onChangeControlPointsSize: switchControlPointsSize,

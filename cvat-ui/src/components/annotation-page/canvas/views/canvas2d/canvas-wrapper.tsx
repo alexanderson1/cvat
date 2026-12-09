@@ -131,6 +131,8 @@ interface StateToProps {
     snapToPoint: boolean;
     adaptiveZoom: boolean;
     intelligentPolygonCrop: boolean;
+    skeletonDragging: boolean;
+    showSkeletonElementsText: boolean;
     switchableAutomaticBordering: boolean;
     keyMap: KeyMap;
     showTagsOnFrame: boolean;
@@ -220,6 +222,8 @@ function mapStateToProps(state: CombinedState): StateToProps {
                 snapToPoint,
                 adaptiveZoom,
                 intelligentPolygonCrop,
+                skeletonDragging,
+                showSkeletonElementsText,
                 textFontSize,
                 controlPointsSize,
                 textPosition,
@@ -280,6 +284,8 @@ function mapStateToProps(state: CombinedState): StateToProps {
         snapToPoint,
         adaptiveZoom,
         intelligentPolygonCrop,
+        skeletonDragging,
+        showSkeletonElementsText,
         workspace,
         keyMap,
         activeControl,
@@ -440,6 +446,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             snapToPoint,
             adaptiveZoom,
             intelligentPolygonCrop,
+            skeletonDragging,
+            showSkeletonElementsText,
             showObjectsTextAlways,
             showProjections,
             selectedOpacity,
@@ -472,6 +480,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             showProjections,
             showConflicts: showGroundTruth,
             intelligentPolygonCrop,
+            skeletonDragging,
+            displaySkeletonElementsText: showSkeletonElementsText,
             selectedShapeOpacity: selectedOpacity,
             controlPointsSize,
             shapeOpacity: opacity,
@@ -523,6 +533,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             snapToPoint,
             adaptiveZoom,
             intelligentPolygonCrop,
+            skeletonDragging,
+            showSkeletonElementsText,
             showProjections,
             colorBy,
             onFetchAnnotation,
@@ -541,6 +553,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
             prevProps.adaptiveZoom !== adaptiveZoom ||
             prevProps.showProjections !== showProjections ||
             prevProps.intelligentPolygonCrop !== intelligentPolygonCrop ||
+            prevProps.skeletonDragging !== skeletonDragging ||
+            prevProps.showSkeletonElementsText !== showSkeletonElementsText ||
             prevProps.opacity !== opacity ||
             prevProps.selectedOpacity !== selectedOpacity ||
             prevProps.smoothImage !== smoothImage ||
@@ -563,6 +577,8 @@ class CanvasWrapperComponent extends React.PureComponent<Props> {
                 adaptiveZoom,
                 showProjections,
                 intelligentPolygonCrop,
+                skeletonDragging,
+                displaySkeletonElementsText: showSkeletonElementsText,
                 selectedShapeOpacity: selectedOpacity,
                 shapeOpacity: opacity,
                 smoothImage,

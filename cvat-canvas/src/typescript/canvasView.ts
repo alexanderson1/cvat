@@ -2624,7 +2624,8 @@ export class CanvasViewImpl implements CanvasView, Listener {
                 }
             }
 
-            const recreateText = configuration.textContent !== this.configuration.textContent;
+            const recreateText = configuration.textContent !== this.configuration.textContent ||
+                configuration.displaySkeletonElementsText !== this.configuration.displaySkeletonElementsText;
             const updateTextPosition = configuration.displayAllText !== this.configuration.displayAllText ||
                 configuration.textFontSize !== this.configuration.textFontSize ||
                 configuration.textPosition !== this.configuration.textPosition ||
@@ -3778,7 +3779,8 @@ export class CanvasViewImpl implements CanvasView, Listener {
         const partOfGroupSelection = this.selectedObjects.length > 1 &&
             this.selectedObjectsSet.has(state.clientID);
         const draggableBySelection = partOfGroupSelection && this.isStateMovableInSelection(state);
-        if ((!partOfGroupSelection && !state.pinned) || draggableBySelection) {
+        const skeletonDraggingDisabled = state.shapeType === 'skeleton' && !this.configuration.skeletonDragging;
+        if (((!partOfGroupSelection && !state.pinned) || draggableBySelection) && !skeletonDraggingDisabled) {
             this.draggable(state, shape, () => {
                 this.mode = Mode.DRAG;
                 hideText();
@@ -4569,7 +4571,7 @@ export class CanvasViewImpl implements CanvasView, Listener {
         const withVotes = isConsensus && !options.isSkeletonElement;
 
         const attrNames = Object.fromEntries(state.label.attributes.map((attr) => [attr.id, attr.name]));
-        if (state.shapeType === 'skeleton') {
+        if (state.shapeType === 'skeleton' && this.configuration.displaySkeletonElementsText) {
             const visibleElementIDs = this.getVisibleSkeletonElementIDs(state.clientID);
             state.elements.forEach((element: any) => {
                 if (visibleElementIDs && !visibleElementIDs.has(element.clientID)) {
