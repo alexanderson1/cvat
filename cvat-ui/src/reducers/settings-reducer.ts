@@ -38,6 +38,8 @@ const defaultState: SettingsState = {
         showObjectsTextAlways: false,
         showAllInterpolationTracks: false,
         intelligentPolygonCrop: true,
+        skeletonDragging: true,
+        showSkeletonElementsText: true,
         defaultApproxPolyAccuracy: 9,
         textFontSize: 14,
         controlPointsSize: 5,
@@ -376,6 +378,24 @@ export default (state = defaultState, action: AnyAction): SettingsState => {
                 workspace: {
                     ...state.workspace,
                     intelligentPolygonCrop: action.payload.intelligentPolygonCrop,
+                },
+            };
+        }
+        case SettingsActionTypes.SWITCH_SKELETON_DRAGGING: {
+            return {
+                ...state,
+                workspace: {
+                    ...state.workspace,
+                    skeletonDragging: action.payload.skeletonDragging,
+                },
+            };
+        }
+        case SettingsActionTypes.SWITCH_SHOWING_SKELETON_ELEMENTS_TEXT: {
+            return {
+                ...state,
+                workspace: {
+                    ...state.workspace,
+                    showSkeletonElementsText: action.payload.showSkeletonElementsText,
                 },
             };
         }

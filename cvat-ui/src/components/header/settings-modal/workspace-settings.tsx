@@ -24,6 +24,8 @@ interface Props {
     showObjectsTextAlways: boolean;
     adaptiveZoom: boolean;
     intelligentPolygonCrop: boolean;
+    skeletonDragging: boolean;
+    showSkeletonElementsText: boolean;
     defaultApproxPolyAccuracy: number;
     textFontSize: number;
     controlPointsSize: number;
@@ -39,6 +41,8 @@ interface Props {
     onSwitchShowingObjectsTextAlways(enabled: boolean): void;
     onSwitchAdaptiveZoom(enabled: boolean): void;
     onSwitchIntelligentPolygonCrop(enabled: boolean): void;
+    onSwitchSkeletonDragging(enabled: boolean): void;
+    onSwitchShowingSkeletonElementsText(enabled: boolean): void;
     onChangeTextFontSize(fontSize: number): void;
     onChangeControlPointsSize(pointsSize: number): void;
     onChangeTextPosition(position: 'auto' | 'center'): void;
@@ -56,6 +60,8 @@ function WorkspaceSettingsComponent(props: Props): JSX.Element {
         showObjectsTextAlways,
         adaptiveZoom,
         intelligentPolygonCrop,
+        skeletonDragging,
+        showSkeletonElementsText,
         defaultApproxPolyAccuracy,
         textFontSize,
         controlPointsSize,
@@ -70,6 +76,8 @@ function WorkspaceSettingsComponent(props: Props): JSX.Element {
         onSwitchShowingObjectsTextAlways,
         onSwitchAdaptiveZoom,
         onSwitchIntelligentPolygonCrop,
+        onSwitchSkeletonDragging,
+        onSwitchShowingSkeletonElementsText,
         onChangeDefaultApproxPolyAccuracy,
         onChangeTextFontSize,
         onChangeControlPointsSize,
@@ -248,6 +256,41 @@ function WorkspaceSettingsComponent(props: Props): JSX.Element {
                 </Col>
                 <Col span={24}>
                     <Text type='secondary'>Try to crop polygons automatically when editing</Text>
+                </Col>
+            </Row>
+            <Row className='cvat-workspace-settings-skeleton-dragging cvat-player-setting'>
+                <Col span={24}>
+                    <Checkbox
+                        className='cvat-text-color'
+                        checked={skeletonDragging}
+                        onChange={(event: CheckboxChangeEvent): void => {
+                            onSwitchSkeletonDragging(event.target.checked);
+                        }}
+                    >
+                        Drag whole skeletons
+                    </Checkbox>
+                </Col>
+                <Col span={24}>
+                    <Text type='secondary'>
+                        Move an active skeleton by dragging inside its bounding box.
+                        When disabled, only individual points can be dragged
+                    </Text>
+                </Col>
+            </Row>
+            <Row className='cvat-workspace-settings-show-skeleton-elements-text cvat-player-setting'>
+                <Col span={24}>
+                    <Checkbox
+                        className='cvat-text-color'
+                        checked={showSkeletonElementsText}
+                        onChange={(event: CheckboxChangeEvent): void => {
+                            onSwitchShowingSkeletonElementsText(event.target.checked);
+                        }}
+                    >
+                        Show skeleton point labels
+                    </Checkbox>
+                </Col>
+                <Col span={24}>
+                    <Text type='secondary'>Show text next to each point of a skeleton, e.g. its label name</Text>
                 </Col>
             </Row>
             <Row className='cvat-workspace-settings-show-frame-tags cvat-player-setting'>

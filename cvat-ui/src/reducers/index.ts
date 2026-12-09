@@ -1116,6 +1116,8 @@ export interface WorkspaceSettingsState {
     showObjectsTextAlways: boolean;
     showAllInterpolationTracks: boolean;
     intelligentPolygonCrop: boolean;
+    skeletonDragging: boolean;
+    showSkeletonElementsText: boolean;
     defaultApproxPolyAccuracy: number;
     textFontSize: number;
     controlPointsSize: number;

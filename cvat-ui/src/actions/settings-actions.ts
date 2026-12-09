@@ -51,6 +51,8 @@ export enum SettingsActionTypes {
     SWITCH_SNAP_TO_POINT = 'SWITCH_SNAP_TO_POINT',
     SWITCH_ADAPTIVE_ZOOM = 'SWITCH_ADAPTIVE_ZOOM',
     SWITCH_INTELLIGENT_POLYGON_CROP = 'SWITCH_INTELLIGENT_POLYGON_CROP',
+    SWITCH_SKELETON_DRAGGING = 'SWITCH_SKELETON_DRAGGING',
+    SWITCH_SHOWING_SKELETON_ELEMENTS_TEXT = 'SWITCH_SHOWING_SKELETON_ELEMENTS_TEXT',
     SWITCH_SHOWNIG_INTERPOLATED_TRACKS = 'SWITCH_SHOWNIG_INTERPOLATED_TRACKS',
     SWITCH_SHOWING_OBJECTS_TEXT_ALWAYS = 'SWITCH_SHOWING_OBJECTS_TEXT_ALWAYS',
     CHANGE_CANVAS_BACKGROUND_COLOR = 'CHANGE_CANVAS_BACKGROUND_COLOR',
@@ -367,6 +369,24 @@ export function switchIntelligentPolygonCrop(intelligentPolygonCrop: boolean): A
         type: SettingsActionTypes.SWITCH_INTELLIGENT_POLYGON_CROP,
         payload: {
             intelligentPolygonCrop,
+        },
+    };
+}
+
+export function switchSkeletonDragging(skeletonDragging: boolean): AnyAction {
+    return {
+        type: SettingsActionTypes.SWITCH_SKELETON_DRAGGING,
+        payload: {
+            skeletonDragging,
+        },
+    };
+}
+
+export function switchShowingSkeletonElementsText(showSkeletonElementsText: boolean): AnyAction {
+    return {
+        type: SettingsActionTypes.SWITCH_SHOWING_SKELETON_ELEMENTS_TEXT,
+        payload: {
+            showSkeletonElementsText,
         },
     };
 }

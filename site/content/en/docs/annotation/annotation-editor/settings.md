@@ -70,6 +70,12 @@ In the **Workspace** tab, you can:
 - `Intelligent polygon cropping` - activates intelligent cropping when editing the polygon (read more in the section
   {{< ilink "/docs/annotation/manual-annotation/shapes/annotation-with-polygons/edit-polygon" "edit polygon" >}}
 
+- `Drag whole skeletons` - allows moving an active skeleton by dragging inside its bounding box.
+  Disable it to avoid moving the whole skeleton when you miss a point slightly;
+  individual points can still be dragged.
+
+- `Show skeleton point labels` - shows/hides the text (label name and attributes) next to each point of a skeleton.
+
 - `Show tags on frame` - shows/hides frame tags on the current frame
 
 - `Attribute annotation mode (AAM) zoom margin` input box — defines margins (in px)
