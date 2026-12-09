@@ -454,10 +454,12 @@ Created tasks will be displayed on the {{< ilink "/docs/workspace/tasks-page" "t
 
 ## How to create and set up multiple tasks
 
-Use **Create multi tasks** to create multiple video annotation tasks with the same configuration.
+Use **Create multi tasks** to create multiple tasks with the same configuration,
+one task for each selected file.
 
 {{% alert title="Note" color="primary" %}}
-The **Create multi tasks** feature is available for videos only.
+The **Create multi tasks** feature is available for videos and zip archives.
+All the selected files must be of the same type: either videos or zip archives.
 {{% /alert %}}
 
 Check out:
@@ -541,8 +543,8 @@ During the process of adding multiple tasks, the following errors may occur:
 
 | Error                     | Description                                                                                                                                                                                                                                                                                      |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ![Wrong file format error in user interface](/images/create_multi_tasks_8.png) | Wrong file format. You can add only video files.                                                                                                                                                                                                                                                 |
-| ![Failed to process file error in user interface](/images/create_multi_tasks_9.png) | In the process of creating a task, CVAT was not able to process the video file. <br>The name of the failed file will be displayed on the progress bar. <br><br> To fix this issue: <li> If you want to try again, click **Retry failed tasks**. <li> If you want to skip the file, click **OK**. |
+| ![Wrong file format error in user interface](/images/create_multi_tasks_8.png) | Wrong file format. You can add either video files or zip archives, but not both.                                                                                                                                                                                                                 |
+| ![Failed to process file error in user interface](/images/create_multi_tasks_9.png) | In the process of creating a task, CVAT was not able to process the file. <br>The name of the failed file will be displayed on the progress bar. <br><br> To fix this issue: <li> If you want to try again, click **Retry failed tasks**. <li> If you want to skip the file, click **OK**.       |
 
 ### Advanced configuration
 

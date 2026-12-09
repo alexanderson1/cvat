@@ -19,17 +19,19 @@ context('Create multi tasks.', () => {
         videos: ['video_1.mp4', 'video_2.mp4', 'video_3.mp4'],
     };
 
-    function submitTask() {
+    const zipFiles = ['archive.zip', 'smallArchive.zip'];
+
+    function submitTask(fileNames) {
         cy.get('.cvat-create-task-content-alert').should('not.exist');
         cy.get('.cvat-create-task-content-footer [type="submit"]')
             .should('not.be.disabled')
-            .contains(`Submit ${videoFiles.videos.length} tasks`)
+            .contains(`Submit ${fileNames.length} tasks`)
             .click();
     }
 
-    function checkCreatedTasks() {
+    function checkCreatedTasks(fileNames) {
         cy.get('.cvat-create-multi-tasks-progress', { timeout: 50000 }).should('exist')
-            .contains(`Total: ${videoFiles.videos.length}`);
+            .contains(`Total: ${fileNames.length}`);
         cy.contains('button', 'Cancel');
         cy.get('.cvat-create-multi-tasks-state', { timeout: 50000 }).should('exist')
             .contains('Finished');
@@ -38,8 +40,8 @@ context('Create multi tasks.', () => {
         });
         cy.contains('button', 'Retry failed tasks').should('be.disabled');
         cy.contains('button', 'Ok').click();
-        videoFiles.videos.forEach((video) => {
-            cy.contains('strong', video).should('exist');
+        fileNames.forEach((fileName) => {
+            cy.contains('strong', fileName).should('exist');
         });
     }
 
@@ -100,14 +102,14 @@ context('Create multi tasks.', () => {
 
             cy.get('.ant-upload-animate').should('not.exist');
 
-            submitTask();
-            checkCreatedTasks();
+            submitTask(videoFiles.videos);
+            checkCreatedTasks(videoFiles.videos);
         });
 
         it('Trying to create a tasks with videos from the shared storage', () => {
             cy.selectFilesFromShare(videoFiles);
-            submitTask();
-            checkCreatedTasks();
+            submitTask(videoFiles.videos);
+            checkCreatedTasks(videoFiles.videos);
         });
 
         it('Trying to create a tasks with remote videos', () => {
@@ -122,15 +124,45 @@ context('Create multi tasks.', () => {
                 cy.get('.cvat-file-selector-remote').type('{enter}');
             });
 
-            submitTask();
-            checkCreatedTasks();
+            submitTask(videoFiles.videos);
+            checkCreatedTasks(videoFiles.videos);
+        });
+
+        it('Trying to create a tasks with local zip archives', () => {
+            cy.contains('[role="tab"]', 'My computer').click();
+            const zipPaths = zipFiles.map((name) => `${sharePath}/${name}`);
+            cy.get('input[type="file"]')
+                .selectFile(zipPaths, { action: 'drag-drop', force: true });
+
+            cy.get('.ant-upload-animate').should('not.exist');
+
+            submitTask(zipFiles);
+            checkCreatedTasks(zipFiles);
+        });
+
+        it('Trying to create a tasks with zip archives from the shared storage', () => {
+            cy.selectFilesFromShare(zipFiles);
+            submitTask(zipFiles);
+            checkCreatedTasks(zipFiles);
+        });
+
+        it('Trying to create a tasks with local videos and zip archives', () => {
+            cy.contains('[role="tab"]', 'My computer').click();
+            cy.get('input[type="file"]').selectFile(
+                [`${sharePath}/videos/${videoFiles.videos[0]}`, `${sharePath}/${zipFiles[0]}`],
+                { action: 'drag-drop', force: true },
+            );
+
+            cy.get('.ant-upload-animate').should('not.exist');
+            cy.get('.cvat-create-task-content-alert').should('be.visible');
+            cy.get('.cvat-create-task-content-footer [type="submit"]').should('be.disabled');
         });
     });
 
     after(() => {
         cy.logout();
         cy.task('getAuthHeaders').then((authHeaders) => {
-            cy.deleteTasks(authHeaders, videoFiles.videos);
+            cy.deleteTasks(authHeaders, [...videoFiles.videos, ...zipFiles]);
         });
     });
 });

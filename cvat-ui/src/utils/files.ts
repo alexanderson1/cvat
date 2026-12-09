@@ -52,6 +52,10 @@ export function getContentTypeRemoteFile(url: string): 'image' | 'video' | 'unkn
     return 'unknown';
 }
 
+export function isZipFileName(fileName: string): boolean {
+    return fileName.toLowerCase().endsWith('.zip');
+}
+
 export function getFileNameFromPath(path: string): string {
     return path.split('/').filter(Boolean).pop()?.split(/[#?]/)?.[0] || '';
 }
