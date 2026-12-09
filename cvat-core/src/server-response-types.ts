@@ -150,6 +150,7 @@ export interface SerializedJob {
     target_storage: SerializedStorage | null;
     parent_job_id: number | null;
     replicas_count: number;
+    skeleton_frame_count: number;
 }
 
 export type AttrInputType = 'select' | 'radio' | 'checkbox' | 'number' | 'text';

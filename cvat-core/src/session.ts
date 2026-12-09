@@ -654,6 +654,7 @@ export class Job extends Session {
         target_storage: Storage,
         parent_job_id: number | null;
         replicas_count: number;
+        skeleton_frame_count: number;
     };
 
     constructor(initialData: InitializerType) {
@@ -686,6 +687,7 @@ export class Job extends Session {
             target_storage: undefined,
             parent_job_id: null,
             replicas_count: undefined,
+            skeleton_frame_count: undefined,
         };
 
         this.#data.id = initialData.id ?? this.#data.id;
@@ -758,6 +760,7 @@ export class Job extends Session {
         this.#data.project_id = data.project_id ?? this.#data.project_id;
         this.#data.guide_id = data.guide_id ?? this.#data.guide_id;
         this.#data.updated_date = data.updated_date ?? this.#data.updated_date;
+        this.#data.skeleton_frame_count = data.skeleton_frame_count ?? this.#data.skeleton_frame_count;
         this.#data.bug_tracker = data.bug_tracker ?? this.#data.bug_tracker;
 
         // TODO: labels also may get changed, but it will affect many code within the application
@@ -826,6 +829,10 @@ export class Job extends Session {
 
     public get replicasCount(): number {
         return this.#data.replicas_count;
+    }
+
+    public get skeletonFrameCount(): number {
+        return this.#data.skeleton_frame_count;
     }
 
     public get dataChunkType(): ChunkType {
@@ -1084,6 +1091,7 @@ export class Task extends Session {
                     source_storage: initialData.source_storage,
                     parent_job_id: job.parent_job_id,
                     replicas_count: job.replicas_count,
+                    skeleton_frame_count: job.skeleton_frame_count,
                 });
                 data.jobs.push(jobInstance);
             }

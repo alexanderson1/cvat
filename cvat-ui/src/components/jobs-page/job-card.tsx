@@ -46,6 +46,7 @@ function JobCardComponent(props: Readonly<Props>): JSX.Element {
     const { itemRef, handleContextMenuClick, handleContextMenuCapture } = useContextMenuClick<HTMLDivElement>();
     const jobURL = `/tasks/${job.taskId}/jobs/${job.id}`;
     const assigneeName = job.assignee?.username;
+    const annotatedPercent = Math.floor((job.skeletonFrameCount / job.frameCount) * 100);
     const handleCardClick = useCallback((event: React.MouseEvent): void => {
         event.stopPropagation();
         const cancel = onClick(event);
@@ -95,7 +96,10 @@ function JobCardComponent(props: Readonly<Props>): JSX.Element {
                 </div>
             )}
             descriptions={[
-                { label: 'Frames', value: job.stopFrame - job.startFrame + 1 },
+                {
+                    label: 'Frames',
+                    value: `${job.stopFrame - job.startFrame + 1} (${annotatedPercent}% annotated)`,
+                },
                 {
                     label: 'Assignee',
                     value: (

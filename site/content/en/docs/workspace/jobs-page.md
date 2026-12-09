@@ -20,7 +20,8 @@ Each element contains:
 - {{< ilink "/docs/getting_started/vocabulary#stage" "stage" >}} and
   {{< ilink "/docs/getting_started/vocabulary#state" "state" >}}
 - when hovering over an element, you can see:
-  - size
+  - size and the percentage of frames annotated, that is,
+    frames where at least one skeleton point is not outside
   - assignee
 - menu to navigate to a task, project, or bug tracker.
 

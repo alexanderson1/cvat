@@ -1309,6 +1309,121 @@ class TestJobsListFilters(CollectionSimpleFilterTestBase):
         self._compare_results(gt_objects=expected, received_objects=received)
 
 
+@pytest.mark.usefixtures("restore_db_per_function")
+class TestJobSkeletonFrameCount:
+    def test_can_count_frames_with_visible_skeletons(self, admin_user):
+        task_id, _ = create_task(
+            admin_user,
+            spec={
+                "name": "test skeleton frame count",
+                "labels": [
+                    {
+                        "name": "skeleton",
+                        "type": "skeleton",
+                        "sublabels": [
+                            {"name": "1", "type": "points"},
+                            {"name": "2", "type": "points"},
+                        ],
+                        "svg": '<circle r="1.5" cx="20" cy="20" data-type="element node" '
+                        'data-element-id="1" data-node-id="1" data-label-name="1"></circle>'
+                        '<circle r="1.5" cx="50" cy="40" data-type="element node" '
+                        'data-element-id="2" data-node-id="2" data-label-name="2"></circle>',
+                    }
+                ],
+            },
+            data={"image_quality": 75, "client_files": generate_image_files(10)},
+        )
+
+        with make_api_client(admin_user) as api_client:
+            (job,) = get_paginated_collection(api_client.jobs_api.list_endpoint, task_id=task_id)
+            (skeleton_label,) = get_paginated_collection(
+                api_client.labels_api.list_endpoint, task_id=task_id
+            )
+        assert (job.start_frame, job.stop_frame, job.frame_count) == (0, 9, 10)
+        point_label_ids = [sublabel.id for sublabel in skeleton_label.sublabels]
+
+        def make_shape(shape_type: str, frame: int, *, outside: bool = False) -> dict:
+            return {
+                "type": shape_type,
+                "frame": frame,
+                "outside": outside,
+                "occluded": False,
+                "z_order": 0,
+                "rotation": 0,
+                "points": [10.0, 10.0] if shape_type == "points" else [],
+                "attributes": [],
+            }
+
+        def make_skeleton_shape(frame: int, points_outside: list[bool]) -> dict:
+            return {
+                **make_shape("skeleton", frame),
+                "label_id": skeleton_label.id,
+                "group": 0,
+                "source": "manual",
+                "elements": [
+                    {
+                        **make_shape("points", frame, outside=outside),
+                        "label_id": label_id,
+                        "group": 0,
+                        "source": "manual",
+                    }
+                    for label_id, outside in zip(point_label_ids, points_outside)
+                ],
+            }
+
+        def make_skeleton_track(points_keyframes: list[list[tuple[int, bool]]]) -> dict:
+            track_frame = min(frame for keyframes in points_keyframes for frame, _ in keyframes)
+            return {
+                "frame": track_frame,
+                "label_id": skeleton_label.id,
+                "group": 0,
+                "source": "manual",
+                "attributes": [],
+                "shapes": [make_shape("skeleton", track_frame)],
+                "elements": [
+                    {
+                        "frame": keyframes[0][0],
+                        "label_id": label_id,
+                        "group": 0,
+                        "source": "manual",
+                        "attributes": [],
+                        "shapes": [
+                            make_shape("points", frame, outside=outside)
+                            for frame, outside in keyframes
+                        ],
+                    }
+                    for label_id, keyframes in zip(point_label_ids, points_keyframes)
+                ],
+            }
+
+        annotations = {
+            "shapes": [
+                make_skeleton_shape(1, [False, True]),  # visible on frame 1
+                make_skeleton_shape(2, [True, True]),  # not visible
+            ],
+            "tracks": [
+                # the points are visible on frames 4-5 and 5-6
+                make_skeleton_track([[(4, False), (6, True)], [(4, True), (5, False), (7, True)]]),
+                # visible from frame 8 until the end of the job
+                make_skeleton_track([[(8, False)], [(8, True)]]),
+            ],
+        }
+        response = patch_method(
+            admin_user, f"jobs/{job.id}/annotations", annotations, action="create"
+        )
+        assert response.status_code == HTTPStatus.OK
+
+        expected_frame_count = len([1, 4, 5, 6, 8, 9])
+        with make_api_client(admin_user) as api_client:
+            retrieved_job, _ = api_client.jobs_api.retrieve(job.id)
+            (listed_job,) = get_paginated_collection(
+                api_client.jobs_api.list_endpoint, task_id=task_id
+            )
+
+        assert retrieved_job.skeleton_frame_count == expected_frame_count
+        assert listed_job.skeleton_frame_count == expected_frame_count
+
+
 @pytest.mark.usefixtures("restore_db_per_class")
 class TestGetAnnotations:
     def _test_get_job_annotations_200(self, user, jid, data):

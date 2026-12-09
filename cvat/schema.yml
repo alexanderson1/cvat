@@ -9728,6 +9728,10 @@ components:
         replicas_count:
           type: integer
           readOnly: true
+        skeleton_frame_count:
+          type: integer
+          description: The number of job frames where at least one skeleton is visible
+          readOnly: true
       required:
       - issues
       - labels
