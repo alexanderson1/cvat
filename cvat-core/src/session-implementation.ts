@@ -961,6 +961,15 @@ export function implementTask(Task: typeof TaskClass): typeof TaskClass {
         },
     });
 
+    Object.defineProperty(Task.prototype.deleteAnnotations, 'implementation', {
+        value: async function deleteAnnotationsImplementation(
+            this: TaskClass,
+        ): ReturnType<typeof TaskClass.prototype.deleteAnnotations> {
+            await serverProxy.tasks.deleteAnnotations(this.id);
+            clearCache(this);
+        },
+    });
+
     Object.defineProperty(Task.prototype.issues, 'implementation', {
         value: function issuesImplementation(
             this: TaskClass,

@@ -985,6 +985,16 @@ async function deleteTask(id: number, organizationID: string | null = null): Pro
     }
 }
 
+async function deleteTaskAnnotations(id: number): Promise<void> {
+    const { backendAPI } = config;
+
+    try {
+        await Axios.delete(`${backendAPI}/tasks/${id}/annotations`);
+    } catch (errorData) {
+        throw generateError(errorData);
+    }
+}
+
 async function mergeConsensusJobs(id: number, instanceType: string): Promise<string> {
     const { backendAPI } = config;
     const url = `${backendAPI}/consensus/merges`;
@@ -2790,6 +2800,7 @@ export default Object.freeze({
         restore: restoreTask,
         validationLayout: validationLayout('tasks'),
         mergeConsensusJobs,
+        deleteAnnotations: deleteTaskAnnotations,
     }),
 
     labels: Object.freeze({

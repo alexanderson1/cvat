@@ -25,6 +25,8 @@ export enum TasksActionTypes {
     DELETE_TASK = 'DELETE_TASK',
     DELETE_TASK_SUCCESS = 'DELETE_TASK_SUCCESS',
     DELETE_TASK_FAILED = 'DELETE_TASK_FAILED',
+    DELETE_TASK_ANNOTATIONS_SUCCESS = 'DELETE_TASK_ANNOTATIONS_SUCCESS',
+    DELETE_TASK_ANNOTATIONS_FAILED = 'DELETE_TASK_ANNOTATIONS_FAILED',
     CREATE_TASK_FAILED = 'CREATE_TASK_FAILED',
     SWITCH_MOVE_TASK_MODAL_VISIBLE = 'SWITCH_MOVE_TASK_MODAL_VISIBLE',
     GET_TASK_PREVIEW = 'GET_TASK_PREVIEW',
@@ -145,6 +147,20 @@ export function deleteTaskAsync(taskInstance: any): ThunkAction {
         }
 
         dispatch(deleteTaskSuccess(taskInstance.id));
+    };
+}
+
+export function deleteTaskAnnotationsAsync(taskInstance: Task): ThunkAction {
+    return async (dispatch: ThunkDispatch): Promise<void> => {
+        const taskID = taskInstance.id;
+        try {
+            await taskInstance.deleteAnnotations();
+        } catch (error) {
+            dispatch({ type: TasksActionTypes.DELETE_TASK_ANNOTATIONS_FAILED, payload: { taskID, error } });
+            return;
+        }
+
+        dispatch({ type: TasksActionTypes.DELETE_TASK_ANNOTATIONS_SUCCESS, payload: { taskID } });
     };
 }
 

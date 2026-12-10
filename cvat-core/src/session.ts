@@ -1324,6 +1324,11 @@ export class Task extends Session {
         return result;
     }
 
+    async deleteAnnotations(): Promise<void> {
+        const result = await PluginRegistry.apiWrapper.call(this, Task.prototype.deleteAnnotations);
+        return result;
+    }
+
     async backup(
         targetStorage: Storage,
         useDefaultSettings: boolean,

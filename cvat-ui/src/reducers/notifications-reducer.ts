@@ -88,6 +88,7 @@ const defaultState: NotificationsState = {
             loading: null,
             exportingAsDataset: null,
             deleting: null,
+            deletingAnnotations: null,
             creating: null,
             exporting: null,
             importing: null,
@@ -220,6 +221,7 @@ const defaultState: NotificationsState = {
             importingDone: null,
             movingDone: null,
             mergingConsensusDone: null,
+            deletingAnnotationsDone: null,
         },
         models: {
             inferenceDone: null,
@@ -772,6 +774,39 @@ export default function (state = defaultState, action: AnyAction): Notifications
                             reason: action.payload.error,
                             shouldLog: shouldLog(action.payload.error),
                             className: 'cvat-notification-notice-delete-task-failed',
+                        },
+                    },
+                },
+            };
+        }
+        case TasksActionTypes.DELETE_TASK_ANNOTATIONS_SUCCESS: {
+            const { taskID } = action.payload;
+            return {
+                ...state,
+                messages: {
+                    ...state.messages,
+                    tasks: {
+                        ...state.messages.tasks,
+                        deletingAnnotationsDone: {
+                            message: `Annotations of the [task #${taskID}](/tasks/${taskID}) have been removed`,
+                        },
+                    },
+                },
+            };
+        }
+        case TasksActionTypes.DELETE_TASK_ANNOTATIONS_FAILED: {
+            const { taskID } = action.payload;
+            return {
+                ...state,
+                errors: {
+                    ...state.errors,
+                    tasks: {
+                        ...state.errors.tasks,
+                        deletingAnnotations: {
+                            message: `Could not remove annotations of the [task #${taskID}](/tasks/${taskID})`,
+                            reason: action.payload.error,
+                            shouldLog: shouldLog(action.payload.error),
+                            className: 'cvat-notification-notice-delete-task-annotations-failed',
                         },
                     },
                 },

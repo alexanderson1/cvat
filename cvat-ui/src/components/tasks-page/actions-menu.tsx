@@ -21,7 +21,7 @@ import { modelsActions } from 'actions/models-actions';
 import { mergeConsensusJobsAsync } from 'actions/consensus-actions';
 
 import {
-    deleteTaskAsync, getTasksAsync, switchMoveTaskModalVisible, updateTaskAsync,
+    deleteTaskAsync, deleteTaskAnnotationsAsync, getTasksAsync, switchMoveTaskModalVisible, updateTaskAsync,
 } from 'actions/tasks-actions';
 import { cloudStoragesActions } from 'actions/cloud-storage-actions';
 import { ResourceUpdateTypes } from 'utils/enums';
@@ -153,6 +153,22 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
         ));
     }, [taskInstance, stopEditField, dispatch, collectObjectsForBulkUpdate]);
 
+    const onRemoveAnnotations = useCallback(() => {
+        Modal.confirm({
+            title: `Annotations of the task ${taskInstance.id} will be removed`,
+            content: 'All task annotations will be lost. Continue?',
+            className: 'cvat-modal-confirm-remove-task-annotations',
+            onOk: () => {
+                dispatch(deleteTaskAnnotationsAsync(taskInstance));
+            },
+            okButtonProps: {
+                type: 'primary',
+                danger: true,
+            },
+            okText: 'Remove',
+        });
+    }, [taskInstance]);
+
     const onDeleteTask = useCallback(() => {
         const tasksToDelete = currentTasks.filter((task) => selectedIds.includes(task.id));
         Modal.confirm({
@@ -269,6 +285,7 @@ function TaskActionsComponent(props: Readonly<Props>): JSX.Element {
             onBackupTask,
             onRunAutoAnnotation,
             onMoveTaskToProject,
+            onRemoveAnnotations,
             onDeleteTask,
             selectedIds,
             isExportDatasetDisabled,
