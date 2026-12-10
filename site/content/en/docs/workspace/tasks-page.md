@@ -36,6 +36,7 @@ Each button is responsible for a menu `Actions` specific function:
   "/docs/account_management/organization#transfer-tasks-and-projects-between-organizations"
   "Transfer between organizations" >}}
   section for details.
+- `Remove annotations` — remove all annotations of the task. The task data is kept.
 - `Delete` — delete task.
 
 In the upper left corner, there is a search bar, using which you can find the task by assignee, task name etc.

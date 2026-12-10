@@ -676,6 +676,7 @@ export interface NotificationsState {
             loading: null | ErrorState;
             exportingAsDataset: null | ErrorState;
             deleting: null | ErrorState;
+            deletingAnnotations: null | ErrorState;
             creating: null | ErrorState;
             exporting: null | ErrorState;
             importing: null | ErrorState;
@@ -808,6 +809,7 @@ export interface NotificationsState {
             importingDone: null | NotificationState;
             movingDone: null | NotificationState;
             mergingConsensusDone: null | NotificationState;
+            deletingAnnotationsDone: null | NotificationState;
         };
         models: {
             inferenceDone: null | NotificationState;

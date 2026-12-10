@@ -22,6 +22,7 @@ interface MenuItemsData {
     onBackupTask: () => void;
     onRunAutoAnnotation: (() => void) | null;
     onMoveTaskToProject: () => void;
+    onRemoveAnnotations: () => void;
     onDeleteTask: () => void;
     startEditField: (key: string) => void;
     selectedIds: number[];
@@ -49,6 +50,7 @@ export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuP
         onBackupTask,
         onRunAutoAnnotation,
         onMoveTaskToProject,
+        onRemoveAnnotations,
         onDeleteTask,
         isExportDatasetDisabled,
         isQualityControlDisabled,
@@ -149,6 +151,13 @@ export default function TaskActionsItems(menuItemsData: MenuItemsData, taskMenuP
             ),
         }, 100]);
     }
+
+    menuItems.push([{
+        key: 'remove_task_annotations',
+        onClick: onRemoveAnnotations,
+        label: withCount('Remove annotations', 'remove_task_annotations'),
+        disabled: isDisabled('remove_task_annotations'),
+    }, 105]);
 
     menuItems.push([{
         key: 'delete_task',
