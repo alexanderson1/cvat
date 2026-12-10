@@ -167,6 +167,7 @@ export enum HistoryActions {
     REMOVED_OBJECT = 'Removed object',
     REMOVED_SELECTION = 'Removed selection',
     REMOVED_FRAME = 'Removed frame',
+    REMOVED_FRAMES = 'Removed frames',
     RESTORED_FRAME = 'Restored frame',
     COMMIT_ANNOTATIONS = 'Commit annotations',
 }

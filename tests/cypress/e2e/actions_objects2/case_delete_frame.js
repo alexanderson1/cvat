@@ -105,5 +105,32 @@ context('Delete frame from job.', () => {
             cy.location('pathname').should('equal', '/tasks');
             cy.get('@confirmLeave').should('not.have.been.called');
         });
+
+        it('Delete a range of frames up to the last frame, then undo it.', () => {
+            const rangeStart = frame + 2;
+            cy.openTaskJob(taskName);
+            cy.goCheckFrameNumber(rangeStart);
+
+            cy.get('.cvat-player-delete-frame').trigger('mouseover');
+            cy.get('.cvat-player-delete-frame-range-button').click();
+            cy.get('.cvat-modal-delete-frame-range').within(() => {
+                cy.get('.cvat-delete-frame-range-from input').should('have.value', rangeStart);
+                cy.get('.cvat-delete-frame-range-last-frame').click();
+                cy.contains('button', 'Delete').click();
+            });
+            cy.get('.cvat-modal-delete-frame-range').should('not.exist');
+
+            // deleted frames are shown in the player since 'Change deleted frame visibility.'
+            cy.checkFrameNum(rangeStart);
+            cy.get('.cvat-player-restore-frame').should('be.visible');
+            cy.get('.cvat-player-last-button').click();
+            cy.get('.cvat-player-restore-frame').should('be.visible');
+
+            cy.get('.cvat-annotation-header-undo-button').click();
+            cy.checkFrameNum(rangeStart);
+            cy.get('.cvat-player-restore-frame').should('not.exist');
+            cy.get('.cvat-player-last-button').click();
+            cy.get('.cvat-player-restore-frame').should('not.exist');
+        });
     });
 });

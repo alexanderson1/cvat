@@ -74,6 +74,7 @@ interface Props {
     onRedoClick(): void;
     onFinishDraw(): void;
     onDeleteFrame(): void;
+    onDeleteFrameRange(from: number, to: number): void;
     onRestoreFrame(): void;
     switchNavigationBlocked(blocked: boolean): void;
     setNavigationType(navigationType: NavigationType): void;
@@ -136,6 +137,7 @@ export default function AnnotationTopBarComponent(props: Props): JSX.Element {
         onRedoClick,
         onFinishDraw,
         onDeleteFrame,
+        onDeleteFrameRange,
         onRestoreFrame,
         setNavigationType,
         switchNavigationBlocked,
@@ -197,6 +199,7 @@ export default function AnnotationTopBarComponent(props: Props): JSX.Element {
             onURLIconClick={onURLIconClick}
             onCopyFilenameIconClick={onCopyFilenameIconClick}
             onDeleteFrame={onDeleteFrame}
+            onDeleteFrameRange={onDeleteFrameRange}
             onRestoreFrame={onRestoreFrame}
             switchNavigationBlocked={switchNavigationBlocked}
             switchShowSearchPallet={switchShowSearchPallet}

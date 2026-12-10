@@ -44,16 +44,44 @@ import { Request } from './request';
 import User from './user';
 import { JobValidationLayout, TaskValidationLayout } from './validation-layout';
 
+interface JobFrame {
+    jobID: number;
+    frame: number;
+}
+
 // must be called with task/job context
-async function deleteFrameWrapper(jobID, frame): Promise<void> {
+async function deleteFramesWrapper(frames: JobFrame[]): Promise<void> {
+    // already deleted frames are skipped, so that undo does not restore them
+    const framesToDelete: JobFrame[] = [];
+    for (const jobFrame of frames) {
+        const { deletedFrames } = await getFramesMeta('job', jobFrame.jobID);
+        if (!deletedFrames[jobFrame.frame]) {
+            framesToDelete.push(jobFrame);
+        }
+    }
+
+    if (!framesToDelete.length) {
+        return;
+    }
+
     const redo = async (): Promise<void> => {
-        deleteFrame(jobID, frame);
+        for (const { jobID, frame } of framesToDelete) {
+            await deleteFrame(jobID, frame);
+        }
     };
 
     await redo();
-    getHistory(this).do(HistoryActions.REMOVED_FRAME, async () => {
-        restoreFrame(jobID, frame);
-    }, redo, [], frame);
+    getHistory(this).do(
+        framesToDelete.length === 1 ? HistoryActions.REMOVED_FRAME : HistoryActions.REMOVED_FRAMES,
+        async () => {
+            for (const { jobID, frame } of framesToDelete) {
+                await restoreFrame(jobID, frame);
+            }
+        },
+        redo,
+        [],
+        framesToDelete[0].frame,
+    );
 }
 
 async function restoreFrameWrapper(jobID, frame): Promise<void> {
@@ -216,17 +244,20 @@ export function implementJob(Job: typeof JobClass): typeof JobClass {
     Object.defineProperty(Job.prototype.frames.delete, 'implementation', {
         value: function deleteFrameImplementation(
             this: JobClass,
-            frame: Parameters<typeof JobClass.prototype.frames.delete>[0],
+            frames: Parameters<typeof JobClass.prototype.frames.delete>[0],
         ): ReturnType<typeof JobClass.prototype.frames.delete> {
-            if (!Number.isInteger(frame)) {
-                throw new Error(`Frame must be an integer. Got: "${frame}"`);
+            const frameList = Array.isArray(frames) ? frames : [frames];
+            for (const frame of frameList) {
+                if (!Number.isInteger(frame)) {
+                    throw new Error(`Frame must be an integer. Got: "${frame}"`);
+                }
+
+                if (frame < this.startFrame || frame > this.stopFrame) {
+                    throw new Error('The frame is out of the job');
+                }
             }
 
-            if (frame < this.startFrame || frame > this.stopFrame) {
-                throw new Error('The frame is out of the job');
-            }
-
-            return deleteFrameWrapper.call(this, this.id, frame);
+            return deleteFramesWrapper.call(this, frameList.map((frame) => ({ jobID: this.id, frame })));
         },
     });
 
@@ -1065,20 +1096,25 @@ export function implementTask(Task: typeof TaskClass): typeof TaskClass {
     Object.defineProperty(Task.prototype.frames.delete, 'implementation', {
         value: async function deleteFrameImplementation(
             this: TaskClass,
-            frame: Parameters<typeof TaskClass.prototype.frames.delete>[0],
+            frames: Parameters<typeof TaskClass.prototype.frames.delete>[0],
         ): ReturnType<typeof TaskClass.prototype.frames.delete> {
-            if (!Number.isInteger(frame)) {
-                throw new Error(`Frame must be an integer. Got: "${frame}"`);
+            const jobFrames: JobFrame[] = [];
+            for (const frame of Array.isArray(frames) ? frames : [frames]) {
+                if (!Number.isInteger(frame)) {
+                    throw new Error(`Frame must be an integer. Got: "${frame}"`);
+                }
+
+                if (frame < 0 || frame >= this.size) {
+                    throw new Error('The frame is out of the task');
+                }
+
+                const job = this.jobs.filter((_job) => _job.startFrame <= frame && _job.stopFrame >= frame)[0];
+                if (job) {
+                    jobFrames.push({ jobID: job.id, frame });
+                }
             }
 
-            if (frame < 0 || frame >= this.size) {
-                throw new Error('The frame is out of the task');
-            }
-
-            const job = this.jobs.filter((_job) => _job.startFrame <= frame && _job.stopFrame >= frame)[0];
-            if (job) {
-                await deleteFrameWrapper.call(this, job.id, frame);
-            }
+            await deleteFramesWrapper.call(this, jobFrames);
         },
     });
 
