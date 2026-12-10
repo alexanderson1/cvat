@@ -13,7 +13,7 @@ import {
     changeWorkspaceAsync,
     setHoveredChapter as setHoveredChapterAction,
     collectStatisticsAsync,
-    deleteFrameAsync,
+    deleteFramesAsync,
     redoActionAsync,
     restoreFrameAsync,
     saveAnnotationsAsync,
@@ -105,7 +105,7 @@ interface DispatchToProps {
     setForceExitAnnotationFlag(forceExit: boolean): void;
     changeWorkspace(workspace: Workspace): void;
     setHoveredChapter(id: number | null): void;
-    deleteFrame(frame: number): void;
+    deleteFrames(from: number, to: number): void;
     restoreFrame(frame: number): void;
     switchNavigationBlocked(blocked: boolean): void;
     setNavigationType(navigationType: NavigationType): void;
@@ -256,8 +256,8 @@ function mapDispatchToProps(dispatch: any): DispatchToProps {
         setForceExitAnnotationFlag(forceExit: boolean): void {
             dispatch(setForceExitAnnotationFlagAction(forceExit));
         },
-        deleteFrame(frame: number): void {
-            dispatch(deleteFrameAsync(frame));
+        deleteFrames(from: number, to: number): void {
+            dispatch(deleteFramesAsync(from, to));
         },
         restoreFrame(frame: number): void {
             dispatch(restoreFrameAsync(frame));
@@ -661,8 +661,13 @@ class AnnotationTopBarContainer extends React.PureComponent<Props> {
     };
 
     private onDeleteFrame = (): void => {
-        const { deleteFrame, frameNumber } = this.props;
-        deleteFrame(frameNumber);
+        const { deleteFrames, frameNumber } = this.props;
+        deleteFrames(frameNumber, frameNumber);
+    };
+
+    private onDeleteFrameRange = (from: number, to: number): void => {
+        const { deleteFrames } = this.props;
+        deleteFrames(from, to);
     };
 
     private onRestoreFrame = (): void => {
@@ -777,6 +782,7 @@ class AnnotationTopBarContainer extends React.PureComponent<Props> {
                 onURLIconClick={this.onURLIconClick}
                 onCopyFilenameIconClick={this.onCopyFilenameIconClick}
                 onDeleteFrame={this.onDeleteFrame}
+                onDeleteFrameRange={this.onDeleteFrameRange}
                 onRestoreFrame={this.onRestoreFrame}
                 changeWorkspace={this.changeWorkspace}
                 switchShowSearchPallet={switchShowSearchPallet}

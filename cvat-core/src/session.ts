@@ -288,11 +288,11 @@ function buildDuplicatedAPI(prototype): void {
                     );
                     return result;
                 },
-                async delete(frame) {
+                async delete(frames) {
                     await PluginRegistry.apiWrapper.call(
                         this,
                         prototype.frames.delete,
-                        frame,
+                        frames,
                     );
                 },
                 async restore(frame) {
@@ -529,7 +529,7 @@ export class Session {
 
     public frames: {
         get: (frame: number, isPlaying?: boolean, step?: number) => Promise<FrameData>;
-        delete: (frame: number) => Promise<void>;
+        delete: (frames: number | number[]) => Promise<void>;
         restore: (frame: number) => Promise<void>;
         save: () => Promise<FramesMetaData[]>;
         cachedChunks: () => Promise<number[]>;

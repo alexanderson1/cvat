@@ -1224,6 +1224,10 @@ export function changeFrameAsync(
     };
 }
 
+const frameDeletionActions = [
+    HistoryActions.REMOVED_FRAME, HistoryActions.REMOVED_FRAMES, HistoryActions.RESTORED_FRAME,
+];
+
 export function undoActionAsync(): ThunkAction {
     return async (dispatch: ThunkDispatch): Promise<void> => {
         try {
@@ -1246,7 +1250,9 @@ export function undoActionAsync(): ThunkAction {
             const affectedIDs = await jobInstance.actions.undo();
             await undoLog.close();
 
-            if (undoOnFrame !== null && (frame !== undoOnFrame || ['Removed frame', 'Restored frame'].includes(undo[0]))) {
+            if (undoOnFrame !== null && (
+                frame !== undoOnFrame || frameDeletionActions.includes(undo[0] as HistoryActions)
+            )) {
                 // the action below fetches annotations
                 await dispatch(changeFrameAsync(undoOnFrame, undefined, undefined, true, true));
             } else {
@@ -1293,7 +1299,9 @@ export function redoActionAsync(): ThunkAction {
             const affectedIDs = await jobInstance.actions.redo();
             await redoLog.close();
 
-            if (redoOnFrame !== null && (frame !== redoOnFrame || ['Removed frame', 'Restored frame'].includes(redo[0]))) {
+            if (redoOnFrame !== null && (
+                frame !== redoOnFrame || frameDeletionActions.includes(redo[0] as HistoryActions)
+            )) {
                 // the action below fetches annotations
                 await dispatch(changeFrameAsync(redoOnFrame, undefined, undefined, true, true));
             } else {
@@ -2279,9 +2287,9 @@ export function setNavigationType(navigationType: NavigationType): AnyAction {
     };
 }
 
-export function deleteFrameAsync(frame: number): ThunkAction {
+export function deleteFramesAsync(from: number, to: number): ThunkAction {
     return async (dispatch: ThunkDispatch): Promise<void> => {
-        const { jobInstance } = receiveAnnotationsParameters();
+        const { jobInstance, frame } = receiveAnnotationsParameters();
         const state: CombinedState = getStore().getState();
         const {
             annotation: {
@@ -2302,7 +2310,10 @@ export function deleteFrameAsync(frame: number): ThunkAction {
                 canvasInstance.mode() !== Canvas3DMode.IDLE) {
                 canvasInstance.cancel();
             }
-            await jobInstance.frames.delete(frame);
+            // jobs with sparse frames (e.g. ground truth jobs) do not include every frame of the range
+            const framesToDelete = (await jobInstance.frames.frameNumbers())
+                .filter((frameNumber) => frameNumber >= from && frameNumber <= to);
+            await jobInstance.frames.delete(framesToDelete);
             dispatch({
                 type: AnnotationActionTypes.DELETE_FRAME_SUCCESS,
                 payload: {
@@ -2310,12 +2321,17 @@ export function deleteFrameAsync(frame: number): ThunkAction {
                 },
             });
             dispatch(fetchAnnotationsAsync());
+
+            if (showDeletedFrames || frame < from || frame > to) {
+                return;
+            }
+
             let notDeletedFrame = await jobInstance.frames.search(
-                { notDeleted: !showDeletedFrames }, frame, jobInstance.stopFrame,
+                { notDeleted: true }, to, jobInstance.stopFrame,
             );
-            if (notDeletedFrame === null && jobInstance.startFrame !== frame) {
+            if (notDeletedFrame === null && jobInstance.startFrame !== from) {
                 notDeletedFrame = await jobInstance.frames.search(
-                    { notDeleted: !showDeletedFrames }, frame, jobInstance.startFrame,
+                    { notDeleted: true }, from, jobInstance.startFrame,
                 );
             }
             if (notDeletedFrame !== null) {

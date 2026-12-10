@@ -17,6 +17,8 @@ import Text from 'antd/lib/typography/Text';
 import Modal from 'antd/lib/modal';
 import message from 'antd/lib/message';
 import Tooltip from 'antd/lib/tooltip';
+import Button from 'antd/lib/button';
+import Space from 'antd/lib/space';
 
 import { Workspace, CombinedState } from 'reducers';
 import { RestoreIcon } from 'icons';
@@ -28,6 +30,7 @@ import { ShortcutScope } from 'utils/enums';
 import { subKeyMap } from 'utils/component-subkeymap';
 import { Chapter } from 'cvat-core/src/frames';
 import { usePlugins } from 'utils/hooks';
+import DeleteFrameRangeModal from './delete-frame-range-modal';
 
 interface Props {
     startFrame: number;
@@ -52,6 +55,7 @@ interface Props {
     onURLIconClick(): void;
     onCopyFilenameIconClick(): void;
     onDeleteFrame(): void;
+    onDeleteFrameRange(from: number, to: number): void;
     onRestoreFrame(): void;
     switchNavigationBlocked(blocked: boolean): void;
     switchShowSearchPallet(visible: boolean): void;
@@ -104,6 +108,7 @@ function PlayerNavigation(props: Props): JSX.Element {
         onURLIconClick,
         onCopyFilenameIconClick,
         onDeleteFrame,
+        onDeleteFrameRange,
         onRestoreFrame,
         switchNavigationBlocked,
         switchShowSearchPallet,
@@ -111,6 +116,7 @@ function PlayerNavigation(props: Props): JSX.Element {
     } = props;
 
     const [frameInputValue, setFrameInputValue] = useState<number>(frameNumber);
+    const [deleteFrameRangeModalOpen, setDeleteFrameRangeModalOpen] = useState(false);
 
     const playerSliderPlugins = usePlugins(
         (state: CombinedState) => state.plugins.components.annotationPage.player.slider,
@@ -142,6 +148,18 @@ function PlayerNavigation(props: Props): JSX.Element {
             });
         }
     }, [playing, frameNumber]);
+
+    const openDeleteFrameRangeModal = useCallback(() => {
+        if (!playing) {
+            switchNavigationBlocked(true);
+            setDeleteFrameRangeModalOpen(true);
+        }
+    }, [playing]);
+
+    const closeDeleteFrameRangeModal = useCallback(() => {
+        switchNavigationBlocked(false);
+        setDeleteFrameRangeModalOpen(false);
+    }, []);
 
     const handlers: Record<keyof typeof componentShortcuts, (event?: KeyboardEvent) => void> = {
         DELETE_FRAME: (event: KeyboardEvent | undefined) => {
@@ -191,7 +209,22 @@ function PlayerNavigation(props: Props): JSX.Element {
     }, {});
 
     const deleteFrameIcon = !frameDeleted ? (
-        <CVATTooltip title={`Delete the frame ${deleteFrameShortcut}`}>
+        <CVATTooltip
+            // let the cursor reach the button inside the tooltip
+            mouseLeaveDelay={0.3}
+            title={(
+                <Space>
+                    {`Delete the frame ${deleteFrameShortcut}`}
+                    <Button
+                        size='small'
+                        className='cvat-player-delete-frame-range-button'
+                        onClick={openDeleteFrameRangeModal}
+                    >
+                        Delete range
+                    </Button>
+                </Space>
+            )}
+        >
             <DeleteOutlined
                 style={deleteFrameIconStyle}
                 className='cvat-player-delete-frame'
@@ -211,6 +244,14 @@ function PlayerNavigation(props: Props): JSX.Element {
 
     return (
         <>
+            <DeleteFrameRangeModal
+                open={deleteFrameRangeModalOpen}
+                startFrame={startFrame}
+                stopFrame={stopFrame}
+                frameNumber={frameNumber}
+                onClose={closeDeleteFrameRangeModal}
+                onDelete={onDeleteFrameRange}
+            />
             { workspace !== Workspace.SINGLE_SHAPE && (
                 <GlobalHotKeys keyMap={subKeyMap(componentShortcuts, keyMap)} handlers={handlers} />
             )}
