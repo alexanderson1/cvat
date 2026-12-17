@@ -584,10 +584,18 @@ class JobAnnotation:
             data, db_data=db_task.require_data(), dimension=db_task.dimension
         )
 
+    @staticmethod
+    def _get_ids(queryset: QuerySet) -> list[int]:
+        # The ids are fetched into a list, because a queryset passed to an __in lookup
+        # becomes a nested subquery. PostgreSQL can choose nested loops over all
+        # the job's annotations for such subqueries, when its table statistics
+        # do not include the job yet (e.g. a job annotated after the last ANALYZE).
+        return list(queryset.values_list("id", flat=True))
+
     def _delete_job_labeledimages(self, ids__UNSAFE: list[int]) -> None:
         # ids__UNSAFE is a list, received from the user
         # we MUST filter it by job_id additionally before applying to any queries
-        ids = self.db_job.labeledimage_set.filter(pk__in=ids__UNSAFE).values_list("id", flat=True)
+        ids = self._get_ids(self.db_job.labeledimage_set.filter(pk__in=ids__UNSAFE))
         models.LabeledImageAttributeVal.objects.filter(image_id__in=ids).delete()
         self.db_job.labeledimage_set.filter(pk__in=ids).delete()
 
@@ -599,13 +607,9 @@ class JobAnnotation:
         if is_subcall:
             ids = ids__UNSAFE
         else:
-            ids = self.db_job.labeledshape_set.filter(pk__in=ids__UNSAFE).values_list(
-                "id", flat=True
-            )
-            child_ids = self.db_job.labeledshape_set.filter(parent_id__in=ids).values_list(
-                "id", flat=True
-            )
-            if len(child_ids):
+            ids = self._get_ids(self.db_job.labeledshape_set.filter(pk__in=ids__UNSAFE))
+            child_ids = self._get_ids(self.db_job.labeledshape_set.filter(parent_id__in=ids))
+            if child_ids:
                 self._delete_job_labeledshapes(child_ids, is_subcall=True)
 
         models.LabeledShapeAttributeVal.objects.filter(shape_id__in=ids).delete()
@@ -619,13 +623,9 @@ class JobAnnotation:
         if is_subcall:
             ids = ids__UNSAFE
         else:
-            ids = self.db_job.labeledtrack_set.filter(pk__in=ids__UNSAFE).values_list(
-                "id", flat=True
-            )
-            child_ids = self.db_job.labeledtrack_set.filter(parent_id__in=ids).values_list(
-                "id", flat=True
-            )
-            if len(child_ids):
+            ids = self._get_ids(self.db_job.labeledtrack_set.filter(pk__in=ids__UNSAFE))
+            child_ids = self._get_ids(self.db_job.labeledtrack_set.filter(parent_id__in=ids))
+            if child_ids:
                 self._delete_job_labeledtracks(child_ids, is_subcall=True)
 
         models.TrackedShapeAttributeVal.objects.filter(shape__track_id__in=ids).delete()
@@ -638,9 +638,7 @@ class JobAnnotation:
         if is_subcall:
             ids = ids__UNSAFE
         else:
-            ids = self.db_job.labeledinterval_set.filter(pk__in=ids__UNSAFE).values_list(
-                "id", flat=True
-            )
+            ids = self._get_ids(self.db_job.labeledinterval_set.filter(pk__in=ids__UNSAFE))
 
         models.LabeledIntervalAttributeVal.objects.filter(interval_id__in=ids).delete()
         self.db_job.labeledinterval_set.filter(pk__in=ids).delete()
