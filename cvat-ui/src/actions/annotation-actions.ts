@@ -600,6 +600,37 @@ export function propagateObjectAsync(from: number, to: number): ThunkAction {
     };
 }
 
+export function copyPreviousFrameShapesAsync(): ThunkAction {
+    return async (dispatch: ThunkDispatch, getState): Promise<void> => {
+        const { frame, jobInstance } = receiveAnnotationsParameters();
+        const { showDeletedFrames } = getState().settings.player;
+
+        let copies: ObjectState[] = [];
+        try {
+            const previousFrame = frame > jobInstance.startFrame ? await jobInstance.frames.search(
+                { notDeleted: !showDeletedFrames }, frame - 1, jobInstance.startFrame,
+            ) : null;
+            if (previousFrame === null) {
+                return;
+            }
+
+            const shapes = (await jobInstance.annotations.get(previousFrame, false, []))
+                .filter((state: ObjectState) => state.objectType === ObjectType.SHAPE);
+            copies = cvat.utils.propagateShapes<ObjectState>(shapes, previousFrame, frame, [frame]);
+        } catch (error) {
+            dispatch({
+                type: AnnotationActionTypes.CREATE_ANNOTATIONS_FAILED,
+                payload: { error },
+            });
+            return;
+        }
+
+        if (copies.length) {
+            await dispatch(createAnnotationsAsync(copies));
+        }
+    };
+}
+
 export function removeObjectAsync(objectState: ObjectState, force: boolean): ThunkAction {
     return async (dispatch, getState): Promise<void> => {
         const { annotation } = getState();

@@ -13,6 +13,7 @@ import {
     changeWorkspaceAsync,
     setHoveredChapter as setHoveredChapterAction,
     collectStatisticsAsync,
+    copyPreviousFrameShapesAsync,
     deleteFramesAsync,
     redoActionAsync,
     restoreFrameAsync,
@@ -104,6 +105,7 @@ interface DispatchToProps {
     ): void;
     setForceExitAnnotationFlag(forceExit: boolean): void;
     changeWorkspace(workspace: Workspace): void;
+    copyPreviousFrameShapes(): void;
     setHoveredChapter(id: number | null): void;
     deleteFrames(from: number, to: number): void;
     restoreFrame(frame: number): void;
@@ -251,6 +253,9 @@ function mapDispatchToProps(dispatch: any): DispatchToProps {
         },
         changeWorkspace(workspace: Workspace): void {
             dispatch(changeWorkspaceAsync(workspace));
+        },
+        copyPreviousFrameShapes(): void {
+            dispatch(copyPreviousFrameShapesAsync());
         },
         setHoveredChapter(id: number | null) {
             dispatch(setHoveredChapterAction(id));
@@ -753,6 +758,7 @@ class AnnotationTopBarContainer extends React.PureComponent<Props> {
             setNavigationType,
             switchShowSearchPallet,
             showSearchFrameByName,
+            copyPreviousFrameShapes,
         } = this.props;
         const maskHistoryMode = [ActiveControl.DRAW_MASK, ActiveControl.EDIT].includes(activeControl);
         const maskHistory = canvasHistorySource === CanvasHistorySource.MASK;
@@ -787,6 +793,7 @@ class AnnotationTopBarContainer extends React.PureComponent<Props> {
                 onDeleteFrameRange={this.onDeleteFrameRange}
                 onRestoreFrame={this.onRestoreFrame}
                 changeWorkspace={this.changeWorkspace}
+                copyPreviousFrameShapes={copyPreviousFrameShapes}
                 switchShowSearchPallet={switchShowSearchPallet}
                 showSearchFrameByName={showSearchFrameByName}
                 switchNavigationBlocked={switchNavigationBlocked}

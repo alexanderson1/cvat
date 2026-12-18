@@ -53,6 +53,7 @@ interface Props {
     jobInstance: Job;
     ranges: string;
     changeWorkspace(workspace: Workspace): void;
+    copyPreviousFrameShapes(): void;
     showStatistics(): void;
     showFilters(): void;
     onSwitchPlay(): void;
@@ -118,6 +119,7 @@ export default function AnnotationTopBarComponent(props: Props): JSX.Element {
         showStatistics,
         showFilters,
         changeWorkspace,
+        copyPreviousFrameShapes,
         onSwitchPlay,
         onPrevFrame,
         onNextFrame,
@@ -235,6 +237,7 @@ export default function AnnotationTopBarComponent(props: Props): JSX.Element {
                 annotationFilters={annotationFilters}
                 initialOpenGuide={initialOpenGuide}
                 changeWorkspace={changeWorkspace}
+                copyPreviousFrameShapes={copyPreviousFrameShapes}
                 showStatistics={showStatistics}
                 showFilters={showFilters}
             />

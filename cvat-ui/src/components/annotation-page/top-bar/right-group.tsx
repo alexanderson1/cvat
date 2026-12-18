@@ -5,7 +5,7 @@
 
 import React, { useEffect, useCallback } from 'react';
 import { Col } from 'antd/lib/grid';
-import Icon, { InfoCircleOutlined } from '@ant-design/icons';
+import Icon, { CopyOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import Select from 'antd/lib/select';
 import Button from 'antd/lib/button';
 import Modal from 'antd/lib/modal';
@@ -17,6 +17,7 @@ import {
     DimensionType, Job, JobStage, JobState,
 } from 'cvat-core-wrapper';
 import { Workspace } from 'reducers';
+import CVATTooltip from 'components/common/cvat-tooltip';
 
 import MDEditor from '@uiw/react-md-editor';
 import rehypeSanitize from 'rehype-sanitize';
@@ -25,6 +26,7 @@ interface Props {
     showStatistics(): void;
     showFilters(): void;
     changeWorkspace(workspace: Workspace): void;
+    copyPreviousFrameShapes(): void;
     jobInstance: Job;
     workspace: Workspace;
     annotationFilters: object[];
@@ -35,6 +37,7 @@ function RightGroup(props: Props): JSX.Element {
     const {
         showStatistics,
         changeWorkspace,
+        copyPreviousFrameShapes,
         showFilters,
         workspace,
         jobInstance,
@@ -107,6 +110,18 @@ function RightGroup(props: Props): JSX.Element {
 
     return (
         <Col className='cvat-annotation-header-right-group'>
+            { workspace === Workspace.STANDARD && (
+                <CVATTooltip overlay='Copy the shapes of the previous frame to the current frame'>
+                    <Button
+                        type='link'
+                        className='cvat-annotation-header-copy-previous-frame-button cvat-annotation-header-button'
+                        onClick={copyPreviousFrameShapes}
+                    >
+                        <CopyOutlined />
+                        Copy prev
+                    </Button>
+                </CVATTooltip>
+            )}
             <Button
                 type='link'
                 className='cvat-annotation-header-fullscreen-button cvat-annotation-header-button'
