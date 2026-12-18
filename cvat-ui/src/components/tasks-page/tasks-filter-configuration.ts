@@ -5,6 +5,7 @@
 
 import { Config } from '@react-awesome-query-builder/antd';
 import asyncFetchUsers from 'components/resource-sorting-filtering/request-users';
+import asyncFetchProjects from 'components/resource-sorting-filtering/request-projects';
 
 export const config: Partial<Config> = {
     fields: {
@@ -91,11 +92,14 @@ export const config: Partial<Config> = {
             valueSources: ['value'],
         },
         project_id: {
-            label: 'Project ID',
-            type: 'number',
-            operators: ['equal', 'between', 'greater', 'greater_or_equal', 'less', 'less_or_equal'],
-            fieldSettings: { min: 0 },
+            label: 'Project',
+            type: 'select',
             valueSources: ['value'],
+            operators: ['select_equals'],
+            fieldSettings: {
+                useAsyncSearch: true,
+                asyncFetch: asyncFetchProjects,
+            },
         },
         name: {
             label: 'Name',
