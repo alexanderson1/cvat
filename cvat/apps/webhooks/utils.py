@@ -135,6 +135,8 @@ def retrieve_instance(model: type[ModelT], pk: int) -> ModelT:
                 "target_storage",
             )
             .prefetch_related("tasks")
+            .with_job_summary()
+            .with_completed_frames_count()
             .get(pk=pk)
         )
 

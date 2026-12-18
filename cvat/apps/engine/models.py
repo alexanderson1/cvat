@@ -21,9 +21,10 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.db import IntegrityError, models, transaction
-from django.db.models import Q, TextChoices
+from django.db.models import OuterRef, Q, Subquery, TextChoices
 from django.db.models.base import ModelBase
 from django.db.models.fields import FloatField
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
@@ -833,7 +834,101 @@ def clear_annotations_on_frames_in_honeypot_task(db_task: Task, frames: Sequence
         ).delete()
 
 
-class Project(DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRelatedModel):
+class JobSummaryFields(str, Enum):
+    total_jobs_count = "total_jobs_count"
+    completed_jobs_count = "completed_jobs_count"
+    validation_jobs_count = "validation_jobs_count"
+    new_state_jobs_count = "new_state_jobs_count"
+    in_progress_state_jobs_count = "in_progress_state_jobs_count"
+    completed_state_jobs_count = "completed_state_jobs_count"
+    rejected_state_jobs_count = "rejected_state_jobs_count"
+
+    @classmethod
+    def for_state(cls, state: StateChoice) -> JobSummaryFields:
+        "The field with the number of jobs in the state"
+        return cls(f"{state.name.lower()}_state_jobs_count")
+
+    @classmethod
+    def annotations(cls, job_path: str) -> dict[str, models.Count]:
+        """
+        Queryset annotations that count the jobs reachable by the job_path lookup
+        from the queried model, e.g. "segment__job" for tasks.
+        """
+
+        def count_jobs(condition: Q | None = None) -> models.Count:
+            return models.Count(job_path, filter=condition, distinct=True)
+
+        def job_field(name: str) -> str:
+            return f"{job_path}__{name}"
+
+        return {
+            cls.total_jobs_count.value: count_jobs(),
+            cls.completed_jobs_count.value: count_jobs(
+                Q(**{job_field("state"): StateChoice.COMPLETED.value})
+                & Q(**{job_field("stage"): StageChoice.ACCEPTANCE.value})
+            ),
+            cls.validation_jobs_count.value: count_jobs(
+                Q(**{job_field("stage"): StageChoice.VALIDATION.value})
+            ),
+            **{
+                cls.for_state(state).value: count_jobs(Q(**{job_field("state"): state.value}))
+                for state in StateChoice
+            },
+        }
+
+
+class JobSummaryMixin:
+    """
+    The job counts of a model, available when an instance is fetched by
+    the with_job_summary() method of the model's queryset. Otherwise, the counts are None,
+    to avoid unexpected DB queries on access.
+    """
+
+    @cached_property
+    def completed_jobs_count(self) -> int | None:
+        return None
+
+    @cached_property
+    def validation_jobs_count(self) -> int | None:
+        return None
+
+    @cached_property
+    def new_state_jobs_count(self) -> int | None:
+        return None
+
+    @cached_property
+    def in_progress_state_jobs_count(self) -> int | None:
+        return None
+
+    @cached_property
+    def completed_state_jobs_count(self) -> int | None:
+        return None
+
+    @cached_property
+    def rejected_state_jobs_count(self) -> int | None:
+        return None
+
+
+class ProjectQuerySet(models.QuerySet):
+    def with_job_summary(self):
+        return self.annotate(**JobSummaryFields.annotations("task__segment__job"))
+
+    def with_completed_frames_count(self):
+        "Annotates completed_frames_count: the total size of the completed tasks of a project"
+        completed_tasks_size = (
+            Task.objects.filter(project_id=OuterRef("id"), status=StatusChoice.COMPLETED.value)
+            .values("project_id")
+            .annotate(size=models.Sum("data__size"))
+            .values("size")
+        )
+        return self.annotate(completed_frames_count=Coalesce(Subquery(completed_tasks_size), 0))
+
+
+class Project(
+    JobSummaryMixin, DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRelatedModel
+):
+    objects = ProjectQuerySet.as_manager()
+
     name = SafeCharField(max_length=256)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
@@ -859,6 +954,13 @@ class Project(DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRel
     )
 
     tasks: models.manager.RelatedManager[Task]
+
+    @cached_property
+    def completed_frames_count(self) -> int | None:
+        # Requires this field to be defined externally,
+        # e.g. by calling Project.objects.with_completed_frames_count,
+        # to avoid unexpected DB queries on access.
+        return None
 
     def get_labels(self, prefetch=False):
         queryset = self.label_set.filter(parent__isnull=True).select_related("skeleton")
@@ -909,29 +1011,8 @@ class Project(DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRel
 
 
 class TaskQuerySet(models.QuerySet):
-    class JobSummaryFields(str, Enum):
-        total_jobs_count = "total_jobs_count"
-        completed_jobs_count = "completed_jobs_count"
-        validation_jobs_count = "validation_jobs_count"
-
     def with_job_summary(self):
-        Fields = self.JobSummaryFields
-        return self.annotate(
-            **{
-                Fields.total_jobs_count.value: models.Count("segment__job", distinct=True),
-                Fields.completed_jobs_count.value: models.Count(
-                    "segment__job",
-                    filter=models.Q(segment__job__state=StateChoice.COMPLETED.value)
-                    & models.Q(segment__job__stage=StageChoice.ACCEPTANCE.value),
-                    distinct=True,
-                ),
-                Fields.validation_jobs_count.value: models.Count(
-                    "segment__job",
-                    filter=models.Q(segment__job__stage=StageChoice.VALIDATION.value),
-                    distinct=True,
-                ),
-            }
-        )
+        return self.annotate(**JobSummaryFields.annotations("segment__job"))
 
 
 class TaskMode(TextChoices):
@@ -948,7 +1029,9 @@ class MediaType(TextChoices):
     AUDIO = "audio"
 
 
-class Task(DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRelatedModel):
+class Task(
+    JobSummaryMixin, DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRelatedModel
+):
     objects = TaskQuerySet.as_manager()
 
     project = models.ForeignKey(
@@ -1047,20 +1130,6 @@ class Task(DirtyFieldsMixin, TimestampedModel, AssignableModel, FileSystemRelate
     def require_data(self) -> Data:
         assert self.data is not None
         return self.data
-
-    @cached_property
-    def completed_jobs_count(self) -> int | None:
-        # Requires this field to be defined externally,
-        # e.g. by calling Task.objects.with_job_summary,
-        # to avoid unexpected DB queries on access.
-        return None
-
-    @cached_property
-    def validation_jobs_count(self) -> int | None:
-        # Requires this field to be defined externally,
-        # e.g. by calling Task.objects.with_job_summary,
-        # to avoid unexpected DB queries on access.
-        return None
 
     @cached_property
     def gt_job(self) -> Job | None:

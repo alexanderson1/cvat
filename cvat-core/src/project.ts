@@ -10,7 +10,7 @@ import PluginRegistry from './plugins';
 import { ArgumentError } from './exceptions';
 import { Label } from './labels';
 import User from './user';
-import { FieldUpdateTrigger } from './common';
+import { FieldUpdateTrigger, JobsProgress, parseJobsProgress } from './common';
 import AnnotationGuide from './guide';
 
 export default class Project {
@@ -30,6 +30,8 @@ export default class Project {
     public readonly subsets: string[];
     public readonly dimension: DimensionType;
     public readonly labels: Label[];
+    public readonly progress: JobsProgress;
+    public readonly completedFrames: number | null;
     public annotations: {
         exportDataset: (
             format: string,
@@ -67,6 +69,8 @@ export default class Project {
             source_storage: undefined,
             target_storage: undefined,
             labels: undefined,
+            progress: parseJobsProgress(initialData.jobs),
+            completed_frames: initialData.tasks?.completed_frames ?? null,
         };
 
         const updateTrigger = new FieldUpdateTrigger();
@@ -161,6 +165,12 @@ export default class Project {
                 },
                 subsets: {
                     get: () => [...data.task_subsets],
+                },
+                progress: {
+                    get: () => data.progress,
+                },
+                completedFrames: {
+                    get: () => data.completed_frames,
                 },
                 sourceStorage: {
                     get: () => data.source_storage,

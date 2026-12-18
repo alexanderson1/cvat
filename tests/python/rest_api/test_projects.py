@@ -149,6 +149,91 @@ class TestGetProjects:
 
         self._test_response_200(user["username"], pid)
 
+    def _reject_project_job(self, api_client: ApiClient, projects, jobs) -> dict:
+        project = next(
+            p for p in projects if p["jobs"]["count"] > 0 if p["jobs"]["states"]["rejected"] == 0
+        )
+        job = next(j for j in jobs if j["project_id"] == project["id"])
+
+        api_client.jobs_api.partial_update(
+            job["id"],
+            patched_job_write_request=models.PatchedJobWriteRequest(state="rejected"),
+        )
+
+        return project
+
+    @pytest.mark.usefixtures("restore_db_per_function")
+    def test_can_get_job_rejected_summary(self, admin_user, projects, jobs):
+        with make_api_client(admin_user) as api_client:
+            project = self._reject_project_job(api_client, projects, jobs)
+
+            server_project, _ = api_client.projects_api.retrieve(project["id"])
+
+        assert server_project.jobs.states.rejected == 1
+        assert server_project.jobs.count == project["jobs"]["count"]
+
+    @pytest.mark.usefixtures("restore_db_per_function")
+    def test_can_get_job_rejected_summary_in_list(self, admin_user, projects, jobs):
+        with make_api_client(admin_user) as api_client:
+            project = self._reject_project_job(api_client, projects, jobs)
+
+            (server_project,) = get_paginated_collection(
+                api_client.projects_api.list_endpoint,
+                filter=json.dumps({"==": [{"var": "id"}, project["id"]]}),
+            )
+
+        assert server_project.jobs.states.rejected == 1
+        assert server_project.jobs.count == project["jobs"]["count"]
+
+    def _complete_one_project_task(self, api_client: ApiClient, projects, tasks, jobs) -> tuple:
+        project = next(
+            p
+            for p in projects
+            if p["tasks"]["count"] >= 2
+            if p["tasks"]["completed_frames"] == 0
+            if all(t["size"] > 0 for t in tasks if t["project_id"] == p["id"])
+        )
+        task = next(t for t in tasks if t["project_id"] == project["id"])
+
+        for job in jobs:
+            if job["task_id"] == task["id"]:
+                api_client.jobs_api.partial_update(
+                    job["id"],
+                    patched_job_write_request=models.PatchedJobWriteRequest(
+                        stage="acceptance", state="completed"
+                    ),
+                )
+
+        server_task, _ = api_client.tasks_api.retrieve(task["id"])
+        assert server_task.status == "completed"
+
+        return project, task
+
+    @pytest.mark.usefixtures("restore_db_per_function")
+    def test_can_get_completed_frames_of_completed_tasks_only(
+        self, admin_user, projects, tasks, jobs
+    ):
+        with make_api_client(admin_user) as api_client:
+            project, task = self._complete_one_project_task(api_client, projects, tasks, jobs)
+
+            server_project, _ = api_client.projects_api.retrieve(project["id"])
+
+        assert server_project.tasks.completed_frames == task["size"]
+
+    @pytest.mark.usefixtures("restore_db_per_function")
+    def test_can_get_completed_frames_of_completed_tasks_only_in_list(
+        self, admin_user, projects, tasks, jobs
+    ):
+        with make_api_client(admin_user) as api_client:
+            project, task = self._complete_one_project_task(api_client, projects, tasks, jobs)
+
+            (server_project,) = get_paginated_collection(
+                api_client.projects_api.list_endpoint,
+                filter=json.dumps({"==": [{"var": "id"}, project["id"]]}),
+            )
+
+        assert server_project.tasks.completed_frames == task["size"]
+
     def test_can_remove_owner_and_fetch_with_sdk(self, admin_user, projects):
         # test for API schema regressions
         source_project = next(

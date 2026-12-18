@@ -16,6 +16,7 @@ import { Project } from 'cvat-core-wrapper';
 import { useCardHeightHOC, useContextMenuClick } from 'utils/hooks';
 import Preview from 'components/common/preview';
 import ResourceCard from 'components/common/resource-card';
+import JobStatesSummary from 'components/common/job-states-summary';
 import ProjectActionsComponent from './actions-menu';
 
 const useCardHeight = useCardHeightHOC({
@@ -90,6 +91,7 @@ export default function ProjectItemComponent(props: Props): JSX.Element {
                     ),
                 },
                 { label: 'Updated', value: updated },
+                { label: 'Jobs', value: <JobStatesSummary progress={instance.progress} /> },
             ]}
             contentClassName='cvat-projects-project-item-description'
             menu={(

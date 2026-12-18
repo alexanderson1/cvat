@@ -14,7 +14,7 @@ import PluginRegistry from './plugins';
 import { ArgumentError, ScriptingError } from './exceptions';
 import { Label } from './labels';
 import User from './user';
-import { FieldUpdateTrigger } from './common';
+import { FieldUpdateTrigger, JobsProgress, parseJobsProgress } from './common';
 import {
     SerializedCollection, SerializedJob,
     SerializedLabel, SerializedTask,
@@ -956,12 +956,7 @@ export class Task extends Session {
     public readonly dataChunkType: ChunkType;
     public readonly dimension: DimensionType | undefined;
     public readonly mediaType: MediaType | undefined;
-    public readonly progress: {
-        completedJobs: number,
-        totalJobs: number,
-        validationJobs: number,
-        annotationJobs: number,
-    };
+    public readonly progress: JobsProgress;
     public readonly jobs: Job[];
 
     public readonly startFrame: number;
@@ -1047,15 +1042,7 @@ export class Task extends Session {
         data.labels = [];
         data.jobs = [];
 
-        data.progress = {
-            completedJobs: initialData.progress?.completed || 0,
-            totalJobs: initialData.progress?.count || 0,
-            validationJobs: initialData.progress?.validation || 0,
-            annotationJobs:
-                (initialData.progress?.count || 0) -
-                (initialData.progress?.validation || 0) -
-                (initialData.progress?.completed || 0),
-        };
+        data.progress = parseJobsProgress(initialData.progress);
 
         if (Array.isArray(initialData.labels)) {
             data.labels = initialData.labels

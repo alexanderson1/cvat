@@ -417,7 +417,11 @@ class ProjectViewSet(
 
             if self.action == "list":
                 perm = ProjectPermission.create_scope_list(self.request)
+                # The summaries are optimized in the serializer
                 return perm.filter(queryset)
+
+        if self.action in ("create", "retrieve", "partial_update", "update"):
+            queryset = queryset.with_job_summary().with_completed_frames_count()
 
         return queryset
 

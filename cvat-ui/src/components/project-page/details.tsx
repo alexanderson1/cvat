@@ -65,6 +65,13 @@ export default function DetailsComponent(props: DetailsComponentProps): JSX.Elem
                         {project.owner ? ` by ${project.owner.username}` : null}
                         {` on ${dayjs(project.createdDate).format('MMMM Do YYYY')}`}
                     </Text>
+                    {project.completedFrames !== null && (
+                        <div>
+                            <Text type='secondary' className='cvat-project-completed-frames'>
+                                {`Completed frames: ${project.completedFrames}`}
+                            </Text>
+                        </div>
+                    )}
                     <MdGuideControl instanceType='project' id={project.id} />
                     <BugTrackerEditor
                         instance={project}

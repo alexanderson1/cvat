@@ -71,3 +71,11 @@
     display: flex;
     justify-content: space-between;
 }
+
+.cvat-job-states-summary-completed {
+    color: $completed-progress-color;
+}
+
+.cvat-job-states-summary-rejected {
+    color: $danger-icon-color;
+}

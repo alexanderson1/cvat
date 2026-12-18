@@ -105,6 +105,10 @@ Here you can do the following:
    {{< ilink "/docs/workspace/search.md" "Read more about search" >}}.
    {{< ilink "/docs/annotation/manual-annotation/utilities/filter#sort-and-filter-projects-tasks-and-jobs"
      "Read more about sorting and filter" >}}
+
+`Completed frames`, below the project creation details, is the total number of frames
+in the project's tasks that have the `completed` status.
+
 It is possible to choose a subset for tasks in the project. You can use the available options
 (`Train`, `Test`, `Validation`) or set your own.
 

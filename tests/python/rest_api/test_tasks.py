@@ -308,6 +308,25 @@ class TestGetTasks:
         assert server_task.jobs.completed == 1
 
     @pytest.mark.usefixtures("restore_db_per_function")
+    @pytest.mark.parametrize("state", ["new", "in progress", "completed", "rejected"])
+    def test_can_get_job_state_summary(self, admin_user, tasks, jobs, state):
+        task, job = next(
+            (t, j) for t in tasks for j in jobs if j["task_id"] == t["id"] and j["state"] != state
+        )
+        summary_key = state.replace(" ", "_")
+
+        with make_api_client(admin_user) as api_client:
+            api_client.jobs_api.partial_update(
+                job["id"], patched_job_write_request=models.PatchedJobWriteRequest(state=state)
+            )
+
+            server_task, _ = api_client.tasks_api.retrieve(task["id"])
+
+        assert (
+            getattr(server_task.jobs.states, summary_key) == task["jobs"]["states"][summary_key] + 1
+        )
+
+    @pytest.mark.usefixtures("restore_db_per_function")
     def test_can_remove_owner_and_fetch_with_sdk(self, admin_user, tasks):
         # test for API schema regressions
         source_task = next(

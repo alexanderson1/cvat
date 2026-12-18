@@ -202,10 +202,24 @@ class _CollectionSummarySerializer(serializers.Serializer):
         return instance
 
 
+class JobStatesSummarySerializer(serializers.Serializer):
+    new = serializers.IntegerField(source="new_state_jobs_count", allow_null=True)
+    in_progress = serializers.IntegerField(source="in_progress_state_jobs_count", allow_null=True)
+    completed = serializers.IntegerField(source="completed_state_jobs_count", allow_null=True)
+    rejected = serializers.IntegerField(source="rejected_state_jobs_count", allow_null=True)
+
+
 class JobsSummarySerializer(_CollectionSummarySerializer):
     count = serializers.IntegerField(source="total_jobs_count", default=0)
-    completed = serializers.IntegerField(source="completed_jobs_count", allow_null=True)
+    completed = serializers.IntegerField(
+        source="completed_jobs_count",
+        allow_null=True,
+        help_text="The number of completed jobs in the acceptance stage",
+    )
     validation = serializers.IntegerField(source="validation_jobs_count", allow_null=True)
+    states = JobStatesSummarySerializer(
+        source="*", help_text="The number of jobs in each state, regardless of the stage"
+    )
 
     def __init__(self, *, model=models.Job, url_filter_key, **kwargs):
         super().__init__(model=model, url_filter_key=url_filter_key, **kwargs)
@@ -215,7 +229,11 @@ MAX_FILENAME_LENGTH = 1024
 
 
 class TasksSummarySerializer(_CollectionSummarySerializer):
-    pass
+    completed_frames = serializers.IntegerField(
+        source="completed_frames_count",
+        allow_null=True,
+        help_text="The total number of frames in the completed tasks",
+    )
 
 
 class CommentsSummarySerializer(_CollectionSummarySerializer):
@@ -3188,7 +3206,7 @@ class TaskReadListSerializer(serializers.ListSerializer):
             # and another one for the COUNT(*) request to get the total count
             page_task_ids = set(t.id for t in page)
 
-            job_summary_fields = [m.value for m in models.TaskQuerySet.JobSummaryFields]
+            job_summary_fields = [m.value for m in models.JobSummaryFields]
             job_counts = {
                 task["id"]: task
                 for task in models.Task.objects.filter(id__in=page_task_ids)
@@ -3742,6 +3760,30 @@ class TaskWriteSerializer(WriteOnceMixin, serializers.ModelSerializer, OrgTransf
         return attrs
 
 
+class ProjectReadListSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        if isinstance(data, list) and data:
+            # Annotate only the current page objects, to avoid computing the summaries
+            # for all the matching projects in the page retrieval and COUNT(*) requests
+            page: list[models.Project] = data
+            summary_fields = [m.value for m in models.JobSummaryFields] + ["completed_frames_count"]
+            summaries = {
+                project["id"]: project
+                for project in models.Project.objects.filter(id__in=set(p.id for p in page))
+                .with_job_summary()
+                .with_completed_frames_count()
+                .values("id", *summary_fields)
+            }
+
+            # The projects can be removed after the page retrieval
+            for project in page:
+                if project_summary := summaries.get(project.id):
+                    for k in summary_fields:
+                        setattr(project, k, project_summary[k])
+
+        return super().to_representation(data)
+
+
 @extend_schema_serializer(deprecate_fields=["organization"])
 class ProjectReadSerializer(serializers.ModelSerializer):
     owner = BasicUserSerializer(allow_null=True, required=False, read_only=True)
@@ -3759,6 +3801,7 @@ class ProjectReadSerializer(serializers.ModelSerializer):
     target_storage = StorageSerializer(required=False, allow_null=True, read_only=True)
     source_storage = StorageSerializer(required=False, allow_null=True, read_only=True)
     tasks = TasksSummarySerializer(models.Task, url_filter_key="project_id")
+    jobs = JobsSummarySerializer(url_filter_key="project_id")
     labels = LabelsSummarySerializer(source="*")
 
     class Meta:
@@ -3781,11 +3824,13 @@ class ProjectReadSerializer(serializers.ModelSerializer):
             "target_storage",
             "source_storage",
             "tasks",
+            "jobs",
             "labels",
             "assignee_updated_date",
         )
         read_only_fields = fields
         extra_kwargs = {"organization": {"allow_null": True}}
+        list_serializer_class = ProjectReadListSerializer
 
     def to_representation(self, instance):
         response = super().to_representation(instance)

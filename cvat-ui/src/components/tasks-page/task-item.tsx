@@ -17,6 +17,7 @@ import Preview from 'components/common/preview';
 import { ActiveInference } from 'reducers';
 import StatusMessage from 'components/requests-page/request-status';
 import { useContextMenuClick, useIsMounted } from 'utils/hooks';
+import JobStatesSummary from 'components/common/job-states-summary';
 import AutomaticAnnotationProgress from './automatic-annotation-progress';
 import TaskActionsComponent from './actions-menu';
 
@@ -163,6 +164,7 @@ function TaskItemComponent(props: TaskItemProps): JSX.Element {
                                 {`\u2022 ${numOfJobs} total`}
                             </Text>
                         </div>
+                        <JobStatesSummary progress={taskInstance.progress} />
                         <Progress
                             percent={jobsProgress}
                             success={{ percent: (numOfCompleted * 100) / numOfJobs }}

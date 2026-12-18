@@ -185,3 +185,4 @@ export type {
 };
 
 export type { IssueMetadata, IssueView } from 'cvat-core/src/issue';
+export type { JobsProgress } from 'cvat-core/src/common';

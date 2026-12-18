@@ -6,6 +6,35 @@
 import { camelCase, snakeCase } from 'lodash';
 import { ArgumentError } from './exceptions';
 import { CamelizedV2 } from './type-utils';
+import { JobState } from './enums';
+import { SerializedJobsSummary } from './server-response-types';
+
+export interface JobsProgress {
+    totalJobs: number;
+    completedJobs: number;
+    validationJobs: number;
+    annotationJobs: number;
+    jobsByState: Record<JobState, number>;
+}
+
+export function parseJobsProgress(summary: SerializedJobsSummary | undefined): JobsProgress {
+    const totalJobs = summary?.count || 0;
+    const completedJobs = summary?.completed || 0;
+    const validationJobs = summary?.validation || 0;
+
+    return {
+        totalJobs,
+        completedJobs,
+        validationJobs,
+        annotationJobs: totalJobs - validationJobs - completedJobs,
+        jobsByState: {
+            [JobState.NEW]: summary?.states.new || 0,
+            [JobState.IN_PROGRESS]: summary?.states.in_progress || 0,
+            [JobState.COMPLETED]: summary?.states.completed || 0,
+            [JobState.REJECTED]: summary?.states.rejected || 0,
+        },
+    };
+}
 
 export function isBoolean(value): boolean {
     return typeof value === 'boolean';

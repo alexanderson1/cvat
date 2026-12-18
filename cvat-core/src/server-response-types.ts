@@ -65,6 +65,19 @@ interface SerializedStorage {
     cloud_storage_id: number | null;
 }
 
+export interface SerializedJobsSummary {
+    count: number;
+    completed: number | null;
+    validation: number | null;
+    states: {
+        new: number | null;
+        in_progress: number | null;
+        completed: number | null;
+        rejected: number | null;
+    };
+    url: string;
+}
+
 export interface SerializedProject {
     assignee: SerializedUser | null;
     id: number;
@@ -79,7 +92,8 @@ export interface SerializedProject {
     source_storage: SerializedStorage | null;
     target_storage: SerializedStorage | null;
     url: string;
-    tasks: { count: number; url: string; };
+    tasks: { count: number; completed_frames: number | null; url: string; };
+    jobs: SerializedJobsSummary;
     task_subsets: string[];
     status: ProjectStatus;
 }
@@ -97,12 +111,7 @@ export interface SerializedTask {
     media_type?: MediaType;
     id: number;
     image_quality: number;
-    jobs: {
-        count: number;
-        completed: number;
-        url: string;
-        validation: number;
-    };
+    jobs: SerializedJobsSummary;
     labels: { count: number; url: string; };
     mode?: TaskMode;
     name: string;
