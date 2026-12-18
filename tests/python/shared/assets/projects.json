@@ -11,6 +11,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 18,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 1,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=18",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=18"
       },
@@ -37,6 +49,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=18"
       },
@@ -51,6 +64,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 17,
+      "jobs": {
+        "completed": 2,
+        "count": 5,
+        "states": {
+          "completed": 2,
+          "in_progress": 0,
+          "new": 3,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=17",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=17"
       },
@@ -69,6 +94,7 @@
       "target_storage": null,
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 2,
         "url": "http://localhost:8080/api/tasks?project_id=17"
       },
@@ -89,6 +115,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 16,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=16",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=16"
       },
@@ -115,6 +153,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=16"
       },
@@ -135,6 +174,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 15,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=15",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=15"
       },
@@ -161,6 +212,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=15"
       },
@@ -175,6 +227,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 14,
+      "jobs": {
+        "completed": 0,
+        "count": 2,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 2,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=14",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=14"
       },
@@ -204,6 +268,7 @@
         "Validation"
       ],
       "tasks": {
+        "completed_frames": 0,
         "count": 2,
         "url": "http://localhost:8080/api/tasks?project_id=14"
       },
@@ -218,6 +283,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 13,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=13",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=13"
       },
@@ -244,6 +321,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=13"
       },
@@ -258,6 +336,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 12,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=12",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=12"
       },
@@ -284,6 +374,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=12"
       },
@@ -298,6 +389,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 11,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=11",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=11"
       },
@@ -324,6 +427,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=11"
       },
@@ -344,6 +448,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 10,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 1,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=10",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=10"
       },
@@ -370,6 +486,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=10"
       },
@@ -384,6 +501,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 8,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=8",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=8"
       },
@@ -410,6 +539,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=8"
       },
@@ -430,6 +560,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 7,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=7",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=7"
       },
@@ -456,6 +598,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=7"
       },
@@ -476,6 +619,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 6,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=6",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=6"
       },
@@ -502,6 +657,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=6"
       },
@@ -516,6 +672,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 5,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=5",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=5"
       },
@@ -542,6 +710,7 @@
       },
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=5"
       },
@@ -556,6 +725,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 4,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=4",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=4"
       },
@@ -574,6 +755,7 @@
       "target_storage": null,
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=4"
       },
@@ -594,6 +776,18 @@
       "dimension": null,
       "guide_id": null,
       "id": 3,
+      "jobs": {
+        "completed": 0,
+        "count": 0,
+        "states": {
+          "completed": 0,
+          "in_progress": 0,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=3",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=3"
       },
@@ -612,6 +806,7 @@
       "target_storage": null,
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 0,
         "url": "http://localhost:8080/api/tasks?project_id=3"
       },
@@ -632,6 +827,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 2,
+      "jobs": {
+        "completed": 0,
+        "count": 1,
+        "states": {
+          "completed": 0,
+          "in_progress": 1,
+          "new": 0,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=2",
+        "validation": 0
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=2"
       },
@@ -660,6 +867,7 @@
         "Train"
       ],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=2"
       },
@@ -680,6 +888,18 @@
       "dimension": "2d",
       "guide_id": null,
       "id": 1,
+      "jobs": {
+        "completed": 0,
+        "count": 4,
+        "states": {
+          "completed": 0,
+          "in_progress": 2,
+          "new": 2,
+          "rejected": 0
+        },
+        "url": "http://localhost:8080/api/jobs?project_id=1",
+        "validation": 1
+      },
       "labels": {
         "url": "http://localhost:8080/api/labels?project_id=1"
       },
@@ -698,6 +918,7 @@
       "target_storage": null,
       "task_subsets": [],
       "tasks": {
+        "completed_frames": 0,
         "count": 1,
         "url": "http://localhost:8080/api/tasks?project_id=1"
       },

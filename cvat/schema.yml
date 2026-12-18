@@ -10048,6 +10048,26 @@ components:
         * `annotation` - ANNOTATION
         * `validation` - VALIDATION
         * `acceptance` - ACCEPTANCE
+    JobStatesSummary:
+      type: object
+      properties:
+        new:
+          type: integer
+          nullable: true
+        in_progress:
+          type: integer
+          nullable: true
+        completed:
+          type: integer
+          nullable: true
+        rejected:
+          type: integer
+          nullable: true
+      required:
+      - completed
+      - in_progress
+      - new
+      - rejected
     JobStatus:
       enum:
       - annotation
@@ -10106,15 +10126,21 @@ components:
         completed:
           type: integer
           nullable: true
+          description: The number of completed jobs in the acceptance stage
         validation:
           type: integer
           nullable: true
+        states:
+          allOf:
+          - $ref: '#/components/schemas/JobStatesSummary'
+          description: The number of jobs in each state, regardless of the stage
         url:
           type: string
           format: uri
           readOnly: true
       required:
       - completed
+      - states
       - validation
     Label:
       type: object
@@ -12102,6 +12128,8 @@ components:
           nullable: true
         tasks:
           $ref: '#/components/schemas/TasksSummary'
+        jobs:
+          $ref: '#/components/schemas/JobsSummary'
         labels:
           $ref: '#/components/schemas/LabelsSummary'
         assignee_updated_date:
@@ -12110,6 +12138,7 @@ components:
           readOnly: true
           nullable: true
       required:
+      - jobs
       - labels
       - tasks
     ProjectWriteRequest:
@@ -14867,10 +14896,16 @@ components:
         count:
           type: integer
           default: 0
+        completed_frames:
+          type: integer
+          nullable: true
+          description: The total number of frames in the completed tasks
         url:
           type: string
           format: uri
           readOnly: true
+      required:
+      - completed_frames
     ThresholdPolicyPoint:
       type: object
       properties:
